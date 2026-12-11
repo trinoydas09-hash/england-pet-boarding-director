@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut } from "lucide-react";
+import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut, Clock3, BadgeCheck, XCircle, Edit3 } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createProviderListing, signOutProvider } from "@/app/actions";
 
@@ -14,39 +14,57 @@ type Listing = {
 
 export default async function DashboardPage({
   searchParams
-}: { searchParams: Promise<{ submitted?: string; error?: string }> }) {
+}: { searchParams: Promise<{ submitted?: string; updated?: string; error?: string }> }) {
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/auth");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
 
-  const { data } = await supabase.from("provider_listings")
+  const { data, error } = await supabase.from("provider_listings")
     .select("id,business_name,town,county,status,is_verified,created_at,slug")
     .eq("owner_id", user.id).order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
+  const counts = {
+    total: listings.length,
+    review: listings.filter((item) => item.status === "draft").length,
+    published: listings.filter((item) => item.status === "published" && item.is_verified).length,
+    suspended: listings.filter((item) => item.status === "suspended").length
+  };
 
   return (
-    <main className="dashboard-page">
+    <main className="dashboard-page owner-dashboard">
       <header className="directory-header">
         <Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link>
         <form action={signOutProvider}><button className="dashboard-signout"><LogOut size={15}/> Sign out</button></form>
       </header>
-      <div className="dashboard-wrap">
+      <div className="dashboard-wrap owner-wrap">
         <div className="dashboard-heading">
-          <div><span className="eyebrow">PROVIDER WORKSPACE</span><h1>Your business,<br/><em>beautifully presented.</em></h1><p>Manage your pet boarding listings across the England directory.</p></div>
-          <div className="dashboard-user"><span>Signed in as</span><b>{user.email}</b></div>
+          <div><span className="eyebrow">PROVIDER WORKSPACE</span><h1>Your business,<br/><em>beautifully presented.</em></h1><p>Track your listings, update draft details and see your directory status.</p></div>
+          <div className="dashboard-user"><span>Signed in as</span><b>{user.email}</b><small><ShieldCheck size={13}/> Owner account</small></div>
         </div>
         {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
-        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : "We could not save your listing. Please check the details and try again."}</div>}
+        {params.updated === "1" && <div className="dashboard-alert success">Your draft listing has been updated.</div>}
+        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
+        {error && <div className="dashboard-alert">We could not load your listings. Please refresh the page.</div>}
+
+        <section className="owner-stat-grid" aria-label="Your listing summary">
+          <article className="owner-stat-card"><span><ClipboardList size={17}/></span><small>Total listings</small><strong>{counts.total}</strong></article>
+          <article className="owner-stat-card"><span className="review"><Clock3 size={17}/></span><small>Awaiting review</small><strong>{counts.review}</strong></article>
+          <article className="owner-stat-card"><span className="live"><BadgeCheck size={17}/></span><small>Published & verified</small><strong>{counts.published}</strong></article>
+          <article className="owner-stat-card"><span className="paused"><XCircle size={17}/></span><small>Suspended</small><strong>{counts.suspended}</strong></article>
+        </section>
+
         <section className="dashboard-section">
           <div className="dashboard-section-title"><div><span className="eyebrow">YOUR LISTINGS</span><h2>{listings.length} {listings.length === 1 ? "listing" : "listings"}</h2></div><span className="dashboard-count"><ClipboardList size={15}/> Private workspace</span></div>
           {listings.length ? <div className="dashboard-list">{listings.map((listing)=>(
-            <article className="dashboard-listing" key={listing.id}>
+            <article className="dashboard-listing owner-listing" key={listing.id}>
               <div className="dashboard-listing-icon"><PawPrint size={22}/></div>
               <div className="dashboard-listing-copy"><h3>{listing.business_name}</h3><p>{listing.town}, {listing.county}</p><small>Submitted {new Date(listing.created_at).toLocaleDateString("en-GB")}</small></div>
-              <span className={`listing-status ${listing.status}`}>{listing.status === "draft" ? "Under review" : listing.status}</span>
-              {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View <ArrowUpRight size={14}/></Link>}
+              <span className={`listing-status ${listing.status}`}>{listing.status === "draft" ? "Under review" : listing.status === "published" && listing.is_verified ? "Published & verified" : listing.status}</span>
+              {listing.status === "draft" && !listing.is_verified && <Link href={`/dashboard/listings/${listing.id}/edit`} className="listing-view"><Edit3 size={13}/> Edit draft</Link>}
+              {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View listing <ArrowUpRight size={14}/></Link>}
+              {listing.status === "suspended" && <span className="owner-listing-note">Contact PawStay support for review.</span>}
             </article>
           ))}</div> : <div className="dashboard-empty"><div><PlusCircle size={25}/></div><h3>Your first listing starts here</h3><p>Add your business details below. Your submission stays private until it has been reviewed.</p></div>}
         </section>
@@ -62,7 +80,7 @@ export default async function DashboardPage({
             <div className="listing-form-foot"><p><ShieldCheck size={15}/> New submissions are private drafts. PawStay admin approval is required before publication.</p><button type="submit">Submit for review <ArrowUpRight size={16}/></button></div>
           </form>
         </section>
-        <p className="dashboard-footnote">Only submit accurate information for a business you are authorised to represent. PawStay does not independently certify animal-care credentials through this form.</p>
+        <p className="dashboard-footnote">Only submit accurate information for a business you are authorised to represent. Published listing details may be visible to the public. PawStay does not independently certify animal-care credentials through this form.</p>
       </div>
     </main>
   );
