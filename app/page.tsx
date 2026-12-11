@@ -159,7 +159,7 @@ export default function HomePage() {
           {categories.map((category, index) => {
             const Icon = category.icon;
             return (
-              <a className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : `/search?pet=${encodeURIComponent(category.title.split(" ")[0])}`} key={category.title}>
+              <a className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
                 <div className={`category-illustration ${category.tone}`}><Icon size={42} strokeWidth={1.35} /><span className="category-number">0{index + 1}</span></div>
                 <div className="category-info"><div><h3>{category.title}</h3><p>{category.copy}</p></div><span className="round-arrow"><ArrowUpRight size={18} /></span></div>
               </a>
