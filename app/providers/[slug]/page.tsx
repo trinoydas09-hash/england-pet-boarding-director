@@ -14,9 +14,24 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const provider = await getDirectoryProvider(slug);
+  const title = provider ? `${provider.name} | PawStay` : "Provider not found | PawStay";
+  const description = provider?.description ?? "PawStay pet boarding provider profile.";
+
   return {
-    title: provider ? `${provider.name} | PawStay` : "Provider not found | PawStay",
-    description: provider?.description ?? "PawStay pet boarding provider profile."
+    title,
+    description,
+    alternates: provider && !provider.sample
+      ? { canonical: `/providers/${encodeURIComponent(provider.slug)}` }
+      : undefined,
+    robots: {
+      index: Boolean(provider && !provider.sample),
+      follow: Boolean(provider && !provider.sample)
+    },
+    openGraph: {
+      type: "website",
+      title,
+      description
+    }
   };
 }
 
