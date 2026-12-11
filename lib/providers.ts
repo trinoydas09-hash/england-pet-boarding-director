@@ -16,6 +16,17 @@ export type Provider = {
   features: string[];
   priceFrom: number | null;
   sample: boolean;
+  address?: string | null;
+  fullPostcode?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  licenceNumber?: string | null;
+  licensingCouncil?: string | null;
+  licenceCheckedAt?: string | null;
+  verificationStatus?: "pending" | "verified" | "rejected" | "needs_review";
+  photos?: { id: string; url: string; alt: string }[];
+  socialLinks?: Record<string, string>;
 };
 
 type ProviderFilters = {
@@ -162,7 +173,17 @@ function mapDatabaseProvider(row: Record<string, unknown>): Provider {
     description: String(row.description ?? ""),
     features: Array.isArray(row.amenities) ? row.amenities.map(String) : [],
     priceFrom: typeof row.price_from === "number" ? row.price_from : row.price_from ? Number(row.price_from) : null,
-    sample: false
+    sample: false,
+    address: typeof row.public_address === "string" ? row.public_address : null,
+    fullPostcode: typeof row.full_postcode === "string" ? row.full_postcode : null,
+    phone: typeof row.phone === "string" ? row.phone : null,
+    email: typeof row.contact_email === "string" ? row.contact_email : null,
+    website: typeof row.website_url === "string" ? row.website_url : null,
+    licenceNumber: typeof row.licence_number === "string" ? row.licence_number : null,
+    licensingCouncil: typeof row.licensing_council === "string" ? row.licensing_council : null,
+    licenceCheckedAt: typeof row.licence_checked_at === "string" ? row.licence_checked_at : null,
+    verificationStatus: row.verification_status === "verified" || row.verification_status === "rejected" || row.verification_status === "needs_review" ? row.verification_status : "pending",
+    socialLinks: row.social_links && typeof row.social_links === "object" ? row.social_links as Record<string, string> : {}
   };
 }
 
@@ -220,12 +241,22 @@ export async function getDirectoryProvider(slug: string): Promise<Provider | und
   if (supabase) {
     const { data, error } = await supabase
       .from("provider_listings")
-      .select("id, slug, business_name, description, town, county, postcode_area, pet_types, services, amenities, price_from")
+      .select("id,slug,business_name,description,town,county,postcode_area,full_postcode,public_address,phone,contact_email,website_url,pet_types,services,amenities,price_from,licence_number,licensing_council,licence_checked_at,verification_status,is_verified,photo_url,social_links")
       .eq("slug", slug)
       .eq("status", "published")
       .eq("is_verified", true)
+      .eq("verification_status", "verified")
       .maybeSingle();
-    if (!error && data) return mapDatabaseProvider(data as Record<string, unknown>);
+    if (!error && data) {
+      const provider = mapDatabaseProvider(data as Record<string, unknown>);
+      const { data: photos } = await supabase.from("provider_listing_photos")
+        .select("id,photo_url,alt_text").eq("listing_id", data.id).order("sort_order");
+      provider.photos = [
+        ...(typeof data.photo_url === "string" ? [{ id: "cover", url: data.photo_url, alt: provider.name }] : []),
+        ...((photos ?? []).map((photo) => ({ id: photo.id, url: photo.photo_url, alt: photo.alt_text || provider.name }))),
+      ];
+      return provider;
+    }
   }
   return getProvider(slug);
 }
