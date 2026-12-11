@@ -52,14 +52,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const reviewPhotos = (photoData ?? []) as ReviewPhoto[];
   const counts = {
     all: listings.length,
-    pending: listings.filter((item) => item.verification_status === "pending" || item.verification_status === "needs_review").length,
-    published: listings.filter((item) => item.status === "published" && item.is_verified).length,
-    suspended: listings.filter((item) => item.status === "suspended").length
+    pending: listings.filter((item) => item.verification_status === "pending").length,
+    verified: listings.filter((item) => item.verification_status === "verified").length,
+    needsReview: listings.filter((item) => item.verification_status === "needs_review").length,
+    rejected: listings.filter((item) => item.verification_status === "rejected").length
   };
   const query = (params.q ?? "").trim().toLowerCase();
-  const selectedStatus = ["all", "draft", "published", "suspended"].includes(params.status ?? "") ? params.status ?? "all" : "all";
+  const selectedStatus = ["all", "pending", "verified", "rejected", "needs_review"].includes(params.status ?? "") ? params.status ?? "all" : "all";
   const visibleListings = listings.filter((item) => {
-    const matchesStatus = selectedStatus === "all" || item.status === selectedStatus;
+    const matchesStatus = selectedStatus === "all" || item.verification_status === selectedStatus;
     const searchable = [item.business_name, item.town, item.county, item.postcode_area, item.contact_email ?? "", item.licence_number ?? "", item.licensing_council ?? ""].join(" ").toLowerCase();
     return matchesStatus && (!query || searchable.includes(query));
   });
@@ -83,23 +84,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
         <section className="admin-stat-grid" aria-label="Directory overview">
           <article className="admin-stat-card"><span className="admin-stat-icon"><Building2 size={18}/></span><span className="admin-stat-label">Total listings</span><strong>{counts.all}</strong><small>All provider submissions</small></article>
-          <article className="admin-stat-card"><span className="admin-stat-icon pending"><Clock3 size={18}/></span><span className="admin-stat-label">Awaiting review</span><strong>{counts.pending}</strong><small>Draft submissions</small></article>
-          <article className="admin-stat-card"><span className="admin-stat-icon verified"><BadgeCheck size={18}/></span><span className="admin-stat-label">Published & verified</span><strong>{counts.published}</strong><small>Visible in public search</small></article>
-          <article className="admin-stat-card"><span className="admin-stat-icon suspended"><XCircle size={18}/></span><span className="admin-stat-label">Suspended</span><strong>{counts.suspended}</strong><small>Not visible to visitors</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon pending"><Clock3 size={18}/></span><span className="admin-stat-label">Pending</span><strong>{counts.pending}</strong><small>Awaiting first review</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon verified"><BadgeCheck size={18}/></span><span className="admin-stat-label">Verified</span><strong>{counts.verified}</strong><small>Approved profiles</small></article>
+          <article className="admin-stat-card"><span className="admin-stat-icon suspended"><XCircle size={18}/></span><span className="admin-stat-label">Needs review</span><strong>{counts.needsReview}</strong><small>Further evidence needed</small></article>
         </section>
 
         <section className="dashboard-section admin-listings-section">
           <div className="dashboard-section-title admin-list-title"><div><span className="eyebrow">DIRECTORY MANAGEMENT</span><h2>Provider listings</h2></div><span className="dashboard-count"><TrendingUp size={15}/> {visibleListings.length} shown</span></div>
           <form className="admin-filter-bar" action="/admin" method="get">
             <label className="admin-search"><Search size={16}/><input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Search business, town, county or email"/></label>
-            <label className="admin-status-filter"><Filter size={15}/><select name="status" defaultValue={selectedStatus}><option value="all">All statuses</option><option value="draft">Awaiting review</option><option value="published">Published</option><option value="suspended">Suspended</option></select></label>
+            <label className="admin-status-filter"><Filter size={15}/><select name="status" defaultValue={selectedStatus}><option value="all">All verification statuses</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="needs_review">Needs review</option><option value="rejected">Rejected</option></select></label>
             <button type="submit" className="admin-filter-submit">Apply filters</button>
             {(query || selectedStatus !== "all") && <Link href="/admin" className="admin-clear-filter">Clear</Link>}
           </form>
 
           {visibleListings.length ? <div className="admin-review-list">{visibleListings.map((listing) => (
             <article className="admin-review-card" key={listing.id}>
-              <div className="admin-review-top"><div><span className="provider-location">{listing.town}, {listing.county}{listing.postcode_area ? ` · ${listing.postcode_area}` : ""}</span><h3>{listing.business_name}</h3></div><span className={`listing-status ${listing.status}`}>{listing.status === "draft" ? "Awaiting review" : listing.status === "published" ? "Published" : "Suspended"}</span></div>
+              <div className="admin-review-top"><div><span className="provider-location">{listing.town}, {listing.county}{listing.postcode_area ? ` · ${listing.postcode_area}` : ""}</span><h3>{listing.business_name}</h3></div><span className={`listing-status ${listing.verification_status}`}>{listing.verification_status.replace("_", " ")}</span></div>
               <p>{listing.description || "No business description supplied."}</p>
               <div className="provider-tags">{(listing.pet_types ?? []).map((pet)=><span key={pet}>{pet}</span>)}{(listing.services ?? []).map((service)=><span key={service}>{service}</span>)}</div>
               <div className="admin-listing-details">
