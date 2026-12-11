@@ -138,9 +138,9 @@ export function searchProviders(filters: {
   });
 
   if (filters.sort === "price-low") {
-    results.sort((a, b) => a.priceFrom - b.priceFrom);
+    results.sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
   } else if (filters.sort === "price-high") {
-    results.sort((a, b) => b.priceFrom - a.priceFrom);
+    results.sort((a, b) => (b.priceFrom ?? -Infinity) - (a.priceFrom ?? -Infinity));
   } else {
     results.sort((a, b) => a.town.localeCompare(b.town));
   }
