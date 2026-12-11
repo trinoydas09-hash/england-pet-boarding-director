@@ -45,7 +45,7 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
 
       <section className="profile-hero">
         <div className="profile-cover">
-          {photos[0] ? <Image src={photos[0].url} alt={photos[0].alt || provider.name} fill sizes="100vw" priority style={{objectFit:"cover"}}/> : <div className="profile-cover-art"><PawPrint size={76}/></div>}
+          {photos[0] ? <Image src={photos[0].url} alt={photos[0].alt || provider.name} fill sizes="100vw" priority unoptimized style={{objectFit:"cover"}}/> : <div className="profile-cover-art"><PawPrint size={76}/></div>}
           <span>{provider.sample ? "DEMO PROFILE · NOT A REAL BUSINESS" : "PAWSTAY BUSINESS PROFILE"}</span>
         </div>
         <div className="profile-heading">
@@ -58,7 +58,7 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
         <div className="profile-main">
           {provider.sample && <div className="profile-warning"><ShieldCheck size={18}/><div><b>Demonstration profile only.</b><p>This is fictional preview content, not a real provider. It is not searchable and cannot receive enquiries.</p></div></div>}
           <div className="profile-panel"><span className="eyebrow">ABOUT THIS BUSINESS</span><h2>About {provider.name}</h2><p>{provider.description || "The business has not added a description yet."}</p></div>
-          {photos.length > 1 && <div className="profile-panel"><span className="eyebrow">BUSINESS PHOTOS</span><div className="profile-photo-grid">{photos.slice(1).map((photo)=><a key={photo.id} href={photo.url} target="_blank" rel="noreferrer"><Image src={photo.url} alt={photo.alt || provider.name} width={520} height={360} style={{width:"100%",height:"180px",objectFit:"cover"}}/></a>)}</div></div>}
+          {photos.length > 1 && <div className="profile-panel"><span className="eyebrow">BUSINESS PHOTOS</span><div className="profile-photo-grid">{photos.slice(1).map((photo)=><a key={photo.id} href={photo.url} target="_blank" rel="noreferrer"><Image src={photo.url} alt={photo.alt || provider.name} width={520} height={360} style={{width:"100%",height:"180px",objectFit:"cover"}} unoptimized/></a>)}</div></div>}
           <div className="profile-panel"><span className="eyebrow">SERVICES & FACILITIES</span><h2>What they offer</h2><ul className="feature-list">{provider.features.length ? provider.features.map((feature)=><li key={feature}><Check size={16}/>{feature}</li>) : <li>Facilities not supplied yet.</li>}</ul></div>
           <div className="profile-panel"><span className="eyebrow">LOCATION & CONTACT</span><h2>Find and contact the business</h2><div className="profile-contact-list">
             <p><MapPin size={15}/>{provider.address || [provider.town,provider.county].filter(Boolean).join(", ")}{provider.fullPostcode ? `, ${provider.fullPostcode}` : ""}</p>
