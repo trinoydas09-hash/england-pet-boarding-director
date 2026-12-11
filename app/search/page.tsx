@@ -12,6 +12,7 @@ type SearchParams = Promise<{
 export const metadata = {
   title: "Search pet boarding",
   description: "Explore pet boarding directory results by location, pet type and service.",
+  alternates: { canonical: "/search" },
   robots: {
     index: false,
     follow: true
