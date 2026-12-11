@@ -1,7 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type PetType = "Dogs" | "Cats" | "Other pets";
-export type ServiceType = "Kennels" | "Home boarding" | "Cattery" | "Small pet boarding";
+export type ServiceType = "Kennels" | "Home boarding" | "Cattery" | "Small pet boarding" | "Pet hotel" | "Dog boarding" | "Cat boarding";
 
 export type Provider = {
   id?: string;
