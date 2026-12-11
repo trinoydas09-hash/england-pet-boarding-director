@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HeroVideo from "./components/hero-video";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -98,6 +99,9 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c") }}
       />
+      <section className="hero hero-cinematic">
+        <HeroVideo />
+        <div className="hero-video-overlay" aria-hidden="true" />
       <div className="announcement">
         <span className="announcement-dot" />
         A better way to find pet care across England
@@ -121,7 +125,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span /> PET CARE, MADE MORE PERSONAL</div>
           <h1>Good stays.<br /><em>Happy paws.</em></h1>
@@ -156,23 +159,7 @@ export default function HomePage() {
           <div className="hero-note"><ShieldCheck size={15} /> Explore providers and make your own informed choice.</div>
         </div>
 
-        <div className="hero-art hero-photo">
-          <Image
-            src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1600&q=85"
-            alt="Golden retriever enjoying a calm, comfortable stay"
-            fill
-            priority
-            sizes="(max-width: 760px) 100vw, 48vw"
-            quality={85}
-            className="hero-photo-image"
-          />
-          <div className="hero-photo-shade" />
-          <div className="art-caption">
-            <span className="caption-heart"><Heart size={14} fill="currentColor" /></span>
-            <span><b>Care that feels like home</b><small>Every pet deserves a happy stay</small></span>
-          </div>
-          <span className="hero-photo-tag">A HAPPIER WAY TO FIND PET CARE</span>
-        </div>
+        <div className="hero-video-credit">Footage by Anna Bondarenko · <a href="https://www.pexels.com/video/dogs-playing-in-house-garden-11920071/" target="_blank" rel="noreferrer">Pexels</a></div>
         <div className="hero-side-note">MADE FOR PET PEOPLE <span>—</span> ALL ACROSS ENGLAND</div>
       </section>
 
