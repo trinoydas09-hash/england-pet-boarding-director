@@ -619,3 +619,8 @@ button,input,select{font:inherit}
 
 .directory-feedback{max-width:1400px;margin:0 auto 14px;padding:12px 18px;background:#f7eee9;border:1px solid #eadbd4;color:#865c59;font-size:11px}
 .directory-feedback.success{background:#edf3e9;border-color:#dce8d9;color:#4e7053}
+
+.listing-status.pending{background:#f4eee3;color:#92764f}
+.listing-status.verified{background:#e8f1e8;color:#557a5d}
+.listing-status.rejected{background:#f8eae7;color:#a66d61}
+.listing-status.needs_review{background:#f4eee3;color:#98764d}
