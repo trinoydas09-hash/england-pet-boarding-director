@@ -26,7 +26,7 @@ export default function DirectoryExplorer({initialLocation,initialPet,initialSer
    m.addLayer({id:"clusters",type:"circle",source:"providers",filter:["has","point_count"],paint:{"circle-color":"#702d3b","circle-radius":["step",["get","point_count"],19,10,23,50,28,100,34],"circle-stroke-width":3,"circle-stroke-color":"#fffaf4"}});
    m.addLayer({id:"cluster-count",type:"symbol",source:"providers",filter:["has","point_count"],layout:{"text-field":["get","point_count_abbreviated"],"text-size":12},paint:{"text-color":"#fff"}});
    m.addLayer({id:"single-points",type:"circle",source:"providers",filter:["!",["has","point_count"]],paint:{"circle-color":"#702d3b","circle-radius":9,"circle-stroke-width":3,"circle-stroke-color":"#fffaf4"}});
-   m.on("click","clusters",e=>{const f=m.queryRenderedFeatures(e.point,{layers:["clusters"]})[0],id=f?.properties?.cluster_id;if(id!==undefined)(m.getSource("providers") as GeoJSONSource).getClusterExpansionZoom(Number(id),(err,z)=>{if(!err&&z!==undefined)m.easeTo({center:(f.geometry as GeoJSON.Point).coordinates as [number,number],zoom:z});});});
+   m.on("click","clusters",e=>{const f=m.queryRenderedFeatures(e.point,{layers:["clusters"]})[0],id=f?.properties?.cluster_id;if(id!==undefined)(m.getSource("providers") as GeoJSONSource).getClusterExpansionZoom(Number(id)).then(z=>m.easeTo({center:(f.geometry as GeoJSON.Point).coordinates as [number,number],zoom:z})).catch(()=>{});});
    m.on("click","single-points",e=>{
     const f=m.queryRenderedFeatures(e.point,{layers:["single-points"]})[0],item=itemsRef.current.find(x=>x.id===f?.properties?.id);if(!item)return;
     const el=document.createElement("div");el.className="pawstay-map-popup";
