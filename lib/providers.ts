@@ -1,7 +1,10 @@
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
 export type PetType = "Dogs" | "Cats" | "Other pets";
 export type ServiceType = "Kennels" | "Home boarding" | "Cattery" | "Small pet boarding";
 
 export type Provider = {
+  id?: string;
   slug: string;
   name: string;
   town: string;
@@ -11,8 +14,15 @@ export type Provider = {
   service: ServiceType;
   description: string;
   features: string[];
-  priceFrom: number;
-  sample: true;
+  priceFrom: number | null;
+  sample: boolean;
+};
+
+type ProviderFilters = {
+  location?: string;
+  pet?: string;
+  service?: string;
+  sort?: string;
 };
 
 export const providers: Provider[] = [
@@ -136,4 +146,90 @@ export function searchProviders(filters: {
   }
 
   return results;
+;
+
+export function getProvider(slug: string) {
+  return providers.find((provider) => provider.slug === slug);
+}
+
+function mapDatabaseProvider(row: Record<string, unknown>): Provider {
+  const services = Array.isArray(row.services) ? row.services : [];
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    name: String(row.business_name),
+    town: String(row.town),
+    county: String(row.county),
+    postcodeArea: String(row.postcode_area ?? ""),
+    petTypes: Array.isArray(row.pet_types) ? row.pet_types as PetType[] : [],
+    service: (services[0] as ServiceType) ?? "Home boarding",
+    description: String(row.description ?? ""),
+    features: Array.isArray(row.amenities) ? row.amenities.map(String) : [],
+    priceFrom: typeof row.price_from === "number" ? row.price_from : row.price_from ? Number(row.price_from) : null,
+    sample: false
+  };
+}
+
+export async function getDirectoryProviders(filters: ProviderFilters = {}): Promise<Provider[]> {
+  const supabase = await createSupabaseServerClient();
+
+  if (supabase) {
+    let query = supabase
+      .from("provider_listings")
+      .select("id, slug, business_name, description, town, county, postcode_area, pet_types, services, amenities, price_from")
+      .eq("status", "published")
+      .eq("is_verified", true);
+
+    const location = filters.location?.trim().replace(/[%,_()"]/g, "") ?? "";
+    if (location) {
+      query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%`);
+    }
+    if (filters.pet && filters.pet !== "all") {
+      const pet = filters.pet.toLowerCase() === "other pets" ? "Other pets" : filters.pet[0].toUpperCase() + filters.pet.slice(1);
+      query = query.contains("pet_types", [pet]);
+    }
+    if (filters.service && filters.service !== "all") {
+      const service = filters.service.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+      query = query.contains("services", [service]);
+    }
+
+    const { data, error } = await query;
+    if (!error && data) {
+      const liveProviders = data.map((row) => mapDatabaseProvider(row as Record<string, unknown>));
+      if (filters.sort === "price-low") liveProviders.sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
+      else if (filters.sort === "price-high") liveProviders.sort((a, b) => (b.priceFrom ?? -Infinity) - (a.priceFrom ?? -Infinity));
+      else liveProviders.sort((a, b) => a.town.localeCompare(b.town));
+      return liveProviders;
+    }
+  }
+
+  const location = filters.location?.trim().toLowerCase() ?? "";
+  const pet = filters.pet?.trim().toLowerCase() ?? "";
+  const service = filters.service?.trim().toLowerCase() ?? "";
+  const results = providers.filter((provider) => {
+    const matchesLocation = !location || provider.town.toLowerCase().includes(location) ||
+      provider.county.toLowerCase().includes(location) || provider.postcodeArea.toLowerCase().includes(location);
+    const matchesPet = !pet || pet === "all" || provider.petTypes.some((type) => type.toLowerCase() === pet);
+    const matchesService = !service || service === "all" || provider.service.toLowerCase() === service;
+    return matchesLocation && matchesPet && matchesService;
+  });
+  if (filters.sort === "price-low") results.sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
+  else if (filters.sort === "price-high") results.sort((a, b) => (b.priceFrom ?? -Infinity) - (a.priceFrom ?? -Infinity));
+  else results.sort((a, b) => a.town.localeCompare(b.town));
+  return results;
+}
+
+export async function getDirectoryProvider(slug: string): Promise<Provider | undefined> {
+  const supabase = await createSupabaseServerClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("provider_listings")
+      .select("id, slug, business_name, description, town, county, postcode_area, pet_types, services, amenities, price_from")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .eq("is_verified", true)
+      .maybeSingle();
+    if (!error && data) return mapDatabaseProvider(data as Record<string, unknown>);
+  }
+  return getProvider(slug);
 }
