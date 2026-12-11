@@ -228,3 +228,30 @@ export async function createProviderClaimRequest(formData: FormData) {
   if (error) redirect("/search?claim=failed");
   redirect("/dashboard?claim=submitted");
 }
+
+
+export async function reviewProviderClaimRequest(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || user.app_metadata?.role !== "admin") redirect("/");
+  const claimId = clean(formData.get("claim_id"));
+  const decision = clean(formData.get("decision"));
+  const notes = clean(formData.get("review_notes"));
+  if (!claimId || !["approved", "rejected", "needs_review"].includes(decision) || notes.length < 5) redirect("/admin?error=claim-review");
+  const { data: claim, error: claimError } = await supabase.from("provider_claim_requests")
+    .select("id,listing_id,claimant_user_id,status").eq("id", claimId).maybeSingle();
+  if (claimError || !claim) redirect("/admin?error=claim-review");
+  const { error: updateClaimError } = await supabase.from("provider_claim_requests").update({
+    status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString(), review_notes: notes,
+  }).eq("id", claimId);
+  if (updateClaimError) redirect("/admin?error=claim-review");
+  if (decision === "approved") {
+    const { error: transferError } = await supabase.from("provider_listings")
+      .update({ owner_id: claim.claimant_user_id }).eq("id", claim.listing_id);
+    if (transferError) redirect("/admin?error=claim-transfer");
+  }
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  redirect("/admin?updated=1");
+}
