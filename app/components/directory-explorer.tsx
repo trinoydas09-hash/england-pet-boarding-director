@@ -240,7 +240,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
           <label>LOCATION<input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Town, city or postcode" /></label>
           <div className="explorer-filter-row">
             <label>PET TYPE<select value={pet} onChange={(event) => setPet(event.target.value)}><option value="all">All pets</option><option value="dogs">Dogs</option><option value="cats">Cats</option><option value="other pets">Other pets</option></select></label>
-            <label>BOARDING TYPE<select value={service} onChange={(event) => setService(event.target.value)}><option value="all">All services</option><option value="kennels">Kennels</option><option value="home boarding">Home boarding</option><option value="cattery">Cattery</option><option value="small pet boarding">Small pet boarding</option></select></label>
+            <label>BOARDING TYPE<select value={service} onChange={(event) => setService(event.target.value)}><option value="all">All services</option><option value="kennels">Kennels</option><option value="home boarding">Home boarding</option><option value="cattery">Cattery</option><option value="small pet boarding">Small pet boarding</option><option value="pet hotel">Pet hotel</option><option value="dog boarding">Dog boarding</option><option value="cat boarding">Cat boarding</option></select></label>
           </div>
           <label>FACILITIES<input value={facility} onChange={(event) => setFacility(event.target.value)} placeholder="e.g. Secure garden"/></label>
           <div className="explorer-filter-row">
