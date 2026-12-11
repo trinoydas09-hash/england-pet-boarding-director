@@ -9,7 +9,8 @@ type Props={initialLocation:string;initialPet:string;initialService:string;initi
 
 export default function DirectoryExplorer({initialLocation,initialPet,initialService,initialSort}:Props){
  const node=useRef<HTMLDivElement>(null),mapRef=useRef<MapLibreMap|null>(null),popup=useRef<Popup|null>(null),itemsRef=useRef<Listing[]>([]);
- const [items,setItems]=useState<Listing[]>([]),[visible,setVisible]=useState<string[]>([]);\n itemsRef.current=items;
+ const [items,setItems]=useState<Listing[]>([]),[visible,setVisible]=useState<string[]>([]);
+ itemsRef.current=items;
  const [location,setLocation]=useState(initialLocation),[pet,setPet]=useState(initialPet||"all"),[service,setService]=useState(initialService||"all");
  const [sort,setSort]=useState(initialSort||"recommended"),[view,setView]=useState<"map"|"list">("map"),[full,setFull]=useState(false),[ready,setReady]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const refresh=useCallback((m:MapLibreMap,data:Listing[])=>{const b=m.getBounds();setVisible(data.filter(x=>b.contains([x.longitude,x.latitude])).map(x=>x.id));},[]);
