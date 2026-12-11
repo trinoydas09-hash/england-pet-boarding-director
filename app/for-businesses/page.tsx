@@ -3,7 +3,13 @@ import { ArrowRight, CheckCircle2, PawPrint, ShieldCheck } from "lucide-react";
 
 export const metadata = {
   title: "For pet boarding businesses | PawStay",
-  description: "Introduce your pet boarding business to pet owners across England with PawStay."
+  description: "Introduce your pet boarding business to pet owners across England with PawStay.",
+  alternates: { canonical: "/for-businesses" },
+  openGraph: {
+    type: "website",
+    title: "For pet boarding businesses | PawStay",
+    description: "Introduce your pet boarding business to pet owners across England with PawStay."
+  }
 };
 
 export default function ForBusinessesPage() {
