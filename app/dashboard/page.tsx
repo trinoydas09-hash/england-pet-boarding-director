@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut } from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createProviderListing, signOutProvider } from "@/app/actions";
+
+export const metadata = { title: "Provider dashboard | PawStay", robots: { index: false, follow: false } };
+
+type Listing = {
+  id: string; business_name: string; town: string; county: string;
+  status: "draft" | "published" | "suspended"; is_verified: boolean;
+  created_at: string; slug: string;
+};
+
+export default async function DashboardPage({
+  searchParams
+}: { searchParams: Promise<{ submitted?: string; error?: string }> }) {
+  const params = await searchParams;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const { data } = await supabase.from("provider_listings")
+    .select("id,business_name,town,county,status,is_verified,created_at,slug")
+    .eq("owner_id", user.id).order("created_at", { ascending: false });
+  const listings = (data ?? []) as Listing[];
+
+  return (
+    <main className="dashboard-page">
+      <header className="directory-header">
+        <Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link>
+        <form action={signOutProvider}><button className="dashboard-signout"><LogOut size={15}/> Sign out</button></form>
+      </header>
+      <div className="dashboard-wrap">
+        <div className="dashboard-heading">
+          <div><span className="eyebrow">PROVIDER WORKSPACE</span><h1>Your business,<br/><em>beautifully presented.</em></h1><p>Manage your pet boarding listings across the England directory.</p></div>
+          <div className="dashboard-user"><span>Signed in as</span><b>{user.email}</b></div>
+        </div>
+        {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
+        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : "We could not save your listing. Please check the details and try again."}</div>}
+        <section className="dashboard-section">
+          <div className="dashboard-section-title"><div><span className="eyebrow">YOUR LISTINGS</span><h2>{listings.length} {listings.length === 1 ? "listing" : "listings"}</h2></div><span className="dashboard-count"><ClipboardList size={15}/> Private workspace</span></div>
+          {listings.length ? <div className="dashboard-list">{listings.map((listing)=>(
+            <article className="dashboard-listing" key={listing.id}>
+              <div className="dashboard-listing-icon"><PawPrint size={22}/></div>
+              <div className="dashboard-listing-copy"><h3>{listing.business_name}</h3><p>{listing.town}, {listing.county}</p><small>Submitted {new Date(listing.created_at).toLocaleDateString("en-GB")}</small></div>
+              <span className={`listing-status ${listing.status}`}>{listing.status === "draft" ? "Under review" : listing.status}</span>
+              {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View <ArrowUpRight size={14}/></Link>}
+            </article>
+          ))}</div> : <div className="dashboard-empty"><div><PlusCircle size={25}/></div><h3>Your first listing starts here</h3><p>Add your business details below. Your submission stays private until it has been reviewed.</p></div>}
+        </section>
+        <section className="dashboard-section create-listing-section">
+          <div className="dashboard-section-title"><div><span className="eyebrow">ADD A BUSINESS</span><h2>Submit a new listing</h2></div><span className="dashboard-count"><ShieldCheck size={15}/> Review required</span></div>
+          <form action={createProviderListing} className="listing-form">
+            <label>Business name *<input name="business_name" required minLength={2} maxLength={120} placeholder="e.g. Greenfield Pet Boarding"/></label>
+            <div className="listing-form-row"><label>Town or city *<input name="town" required maxLength={100} placeholder="e.g. Bristol"/></label><label>County *<input name="county" required maxLength={100} placeholder="e.g. Somerset"/></label><label>Postcode area<input name="postcode_area" maxLength={8} placeholder="e.g. BS"/></label></div>
+            <label>Business description<textarea name="description" rows={4} maxLength={5000} placeholder="Tell pet owners about your boarding service, facilities and approach to care."/></label>
+            <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item}/> {item}</label>)}</div></fieldset>
+            <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item}/> {item}</label>)}</div></fieldset>
+            <div className="listing-form-row"><label>Facilities / amenities<input name="amenities" placeholder="e.g. Secure garden, daily updates"/></label><label>Starting price per night (£)<input name="price_from" type="number" min="0" max="100000" step="0.01" placeholder="e.g. 25"/></label></div>
+            <div className="listing-form-foot"><p><ShieldCheck size={15}/> New submissions are private drafts. PawStay admin approval is required before publication.</p><button type="submit">Submit for review <ArrowUpRight size={16}/></button></div>
+          </form>
+        </section>
+        <p className="dashboard-footnote">Only submit accurate information for a business you are authorised to represent. PawStay does not independently certify animal-care credentials through this form.</p>
+      </div>
+    </main>
+  );
+}
