@@ -193,13 +193,14 @@ export async function getDirectoryProviders(filters: ProviderFilters = {}): Prom
   if (supabase) {
     let query = supabase
       .from("provider_listings")
-      .select("id, slug, business_name, description, town, county, postcode_area, pet_types, services, amenities, price_from")
+      .select("id,slug,business_name,description,town,county,postcode_area,full_postcode,public_address,pet_types,services,amenities,price_from")
       .eq("status", "published")
-      .eq("is_verified", true);
+      .eq("is_verified", true)
+      .eq("verification_status", "verified");
 
     const location = filters.location?.trim().replace(/[%,_()"]/g, "") ?? "";
     if (location) {
-      query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%`);
+      query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%,full_postcode.ilike.%${location}%,public_address.ilike.%${location}%`);
     }
     if (filters.pet && filters.pet !== "all") {
       const pet = filters.pet.toLowerCase() === "other pets" ? "Other pets" : filters.pet[0].toUpperCase() + filters.pet.slice(1);
