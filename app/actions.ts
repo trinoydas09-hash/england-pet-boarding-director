@@ -142,7 +142,10 @@ export async function updateProviderListing(formData: FormData) {
     pet_types: petTypes,
     services,
     amenities,
-    price_from: price
+    price_from: price,
+    latitude,
+    longitude,
+    photo_url: photoUrl || null
   }).eq("id", listingId).eq("owner_id", user.id).eq("status", "draft").eq("is_verified", false).select("id").maybeSingle();
 
   if (error || !data) redirect(`/dashboard/listings/${listingId}/edit?error=not-editable`);
