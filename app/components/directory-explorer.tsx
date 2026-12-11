@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { List, Map as MapIcon, Maximize2, Minimize2, PawPrint, Search, SlidersHorizontal, RotateCw } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
@@ -254,7 +255,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
         <div className="explorer-results-list">
           {error && <p className="explorer-empty">{error}</p>}
           {!loading && !error && !visibleItems.length && <div className="explorer-empty"><PawPrint size={24} /><strong>No verified providers in this map area yet.</strong><span>Only approved businesses with saved coordinates appear here. No demo businesses or placeholder coordinates are shown.</span></div>}
-          {pagedItems.map((item) => <article className="explorer-listing" key={item.id}>{item.photoUrl ? <img src={item.photoUrl} alt="" loading="lazy" /> : <div className="explorer-listing-placeholder"><PawPrint size={20} /></div>}<div><span>{item.town}, {item.county}</span><strong>{item.name}</strong><small>{item.services.join(" · ")}{item.priceFrom !== null ? " · From £" + Number(item.priceFrom).toFixed(2) : ""}</small><Link href={"/providers/" + item.slug}>View details</Link></div></article>)}
+          {pagedItems.map((item) => <article className="explorer-listing" key={item.id}>{item.photoUrl ? <Image src={item.photoUrl} alt={item.name} width={152} height={152} unoptimized /> : <div className="explorer-listing-placeholder"><PawPrint size={20} /></div>}<div><span>{item.town}, {item.county}</span><strong>{item.name}</strong><small>{item.services.join(" · ")}{item.priceFrom !== null ? " · From £" + Number(item.priceFrom).toFixed(2) : ""}</small><Link href={"/providers/" + item.slug}>View details</Link></div></article>)}
           {visibleItems.length > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}
         </div>
       </aside>
