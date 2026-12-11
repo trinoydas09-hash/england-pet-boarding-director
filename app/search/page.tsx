@@ -13,6 +13,17 @@ export const metadata = {
   title: "Search pet boarding",
   description: "Explore pet boarding directory results by location, pet type and service.",
   alternates: { canonical: "/search" },
+  openGraph: {
+    type: "website",
+    url: "https://england-pet-boarding-directory.vercel.app/search",
+    title: "Search pet boarding | PawStay",
+    description: "Explore pet boarding directory results by location, pet type and service."
+  },
+  twitter: {
+    card: "summary",
+    title: "Search pet boarding | PawStay",
+    description: "Explore pet boarding directory results by location, pet type and service."
+  },
   robots: {
     index: false,
     follow: true
@@ -83,7 +94,7 @@ export default async function SearchPage({
             ))}
           </div>
         ) : (
-          <div className="empty-results"><div><Search size={25} /></div><h3>No matching preview listings</h3><p>Try a broader location or remove one of the filters. Try a broader location or remove one of the filters.</p><Link href="/search">Clear all filters <ArrowUpRight size={15} /></Link></div>
+          <div className="empty-results"><div><Search size={25} /></div><h3>No matching preview listings</h3><p>Try a broader location or remove one of the filters.</p><Link href="/search">Clear all filters <ArrowUpRight size={15} /></Link></div>
         )}
       </section>
       <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Directory preview · Sample data only</span></footer>
