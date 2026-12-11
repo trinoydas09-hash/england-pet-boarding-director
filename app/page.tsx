@@ -49,9 +49,26 @@ const categories = [
   }
 ];
 
+const siteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "PawStay",
+  url: "https://england-pet-boarding-directory.vercel.app",
+  inLanguage: "en-GB",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: "https://england-pet-boarding-directory.vercel.app/search?location={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+};
+
 export default function HomePage() {
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c") }}
+      />
       <div className="announcement">
         <span className="announcement-dot" />
         A better way to find pet care across England
