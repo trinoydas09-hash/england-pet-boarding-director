@@ -1,15 +1,13 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PawPrint, ArrowLeft, Mail, Lock, UserRound } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export default function AuthPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/dashboard";
   const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,6 +19,8 @@ export default function AuthPage() {
     event.preventDefault();
     setBusy(true);
     setMessage("");
+    const requestedNext = new URLSearchParams(window.location.search).get("next") || "/dashboard";
+    const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
     try {
       const supabase = createSupabaseBrowserClient();
       if (mode === "signup") {
