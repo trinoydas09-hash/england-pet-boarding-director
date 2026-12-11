@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -61,7 +62,7 @@ export default function HomePage() {
         <Link className="brand" href="/" aria-label="PawStay home">
           <span className="brand-mark"><Heart size={19} fill="currentColor" /></span>
           <span>pawstay<span className="brand-period">.</span></span>
-        </a>
+        </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#explore">Explore stays</a>
           <a href="#how-it-works">How it works</a>
@@ -162,7 +163,7 @@ export default function HomePage() {
               <Link className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
                 <div className={`category-illustration ${category.tone}`}><Icon size={42} strokeWidth={1.35} /><span className="category-number">0{index + 1}</span></div>
                 <div className="category-info"><div><h3>{category.title}</h3><p>{category.copy}</p></div><span className="round-arrow"><ArrowUpRight size={18} /></span></div>
-              </a>
+              </Link>
             );
           })}
         </div>
