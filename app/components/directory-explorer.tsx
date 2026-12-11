@@ -45,7 +45,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
 
   const refresh = useCallback((m: MapLibreMap, data: Listing[]) => {
     const bounds = m.getBounds();
-    setVisible(data.filter((x) => bounds.contains([x.longitude, x.latitude])).map((x) => x.id));
+    setVisible(data.filter((x) => x.longitude !== null && x.latitude !== null && bounds.contains([x.longitude, x.latitude])).map((x) => x.id));
   }, []);
 
   const load = useCallback(async () => {
