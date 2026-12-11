@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   let query = supabase.from("provider_listings")
     .select("id, slug, business_name, town, county, pet_types, services, latitude, longitude, photo_url")
     .eq("status", "published").eq("is_verified", true)
-    .not("latitude", "is", null).not("longitude", "is", null).limit(1000);
+    .not("latitude", "is", null).not("longitude", "is", null).select("id, slug, business_name, town, county, pet_types, services, latitude, longitude, photo_url", { count: "exact" });
   if (location) query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%`);
   if (pet && pet !== "all") query = query.contains("pet_types", [pet === "other pets" ? "Other pets" : pet[0].toUpperCase() + pet.slice(1)]);
   if (service && service !== "all") { const serviceValue: Record<string,string> = { kennels:"Kennels", "home boarding":"Home boarding", cattery:"Cattery", "small pet boarding":"Small pet boarding" }; if (serviceValue[service]) query = query.contains("services", [serviceValue[service]]); }
