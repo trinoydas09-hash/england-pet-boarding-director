@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .select("slug, updated_at")
     .eq("status", "published")
     .eq("is_verified", true)
+    .eq("verification_status", "verified")
     .order("updated_at", { ascending: false });
 
   if (error || !data) return routes;
