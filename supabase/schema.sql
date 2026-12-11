@@ -78,3 +78,38 @@ grant update (slug, business_name, description, town, county, postcode_area,
   public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency)
   on public.provider_listings to authenticated;
 grant delete on public.provider_listings to authenticated;
+
+
+-- Admin moderation uses app_metadata (never user_metadata) and a guarded RPC.
+create policy "Admins can view all provider listings"
+  on public.provider_listings
+  for select
+  to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+create or replace function public.admin_review_provider_listing(
+  p_listing_id uuid,
+  p_status public.listing_status,
+  p_is_verified boolean
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') <> 'admin' then
+    raise exception 'Not authorized';
+  end if;
+  if p_status = 'published' and p_is_verified is distinct from true then
+    raise exception 'A published listing must be verified';
+  end if;
+  update public.provider_listings
+  set status = p_status, is_verified = p_is_verified, updated_at = now()
+  where id = p_listing_id;
+  if not found then raise exception 'Listing not found'; end if;
+end;
+$$;
+
+revoke all on function public.admin_review_provider_listing(uuid, public.listing_status, boolean) from public, anon;
+grant execute on function public.admin_review_provider_listing(uuid, public.listing_status, boolean) to authenticated;
