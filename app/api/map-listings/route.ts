@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
   }
   const serviceValues: Record<string, string> = {
     kennels: "Kennels", "home boarding": "Home boarding", cattery: "Cattery",
-    "small pet boarding": "Small pet boarding",
+    "small pet boarding": "Small pet boarding", "pet hotel": "Pet hotel", "dog boarding": "Dog boarding", "cat boarding": "Cat boarding",
   };
   if (serviceValues[service]) query = query.contains("services", [serviceValues[service]]);
   if (facility) query = query.contains("amenities", [facility]);
