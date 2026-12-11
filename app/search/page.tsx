@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, MapPin, PawPrint, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, PawPrint, Search } from "lucide-react";
 import DirectoryExplorer from "@/app/components/directory-explorer";
 
 type SearchParams = Promise<{
@@ -51,13 +51,8 @@ export default async function SearchPage({
       <section className="directory-intro">
         <div className="eyebrow">DISCOVER PET BOARDING</div>
         <h1>Find their next<br /><em>happy stay.</em></h1>
-        <p>Explore the directory preview. Search by area, pet type and boarding service.</p>
-        <form className="directory-search" action="/search">
-          <label><span>LOCATION</span><input name="location" defaultValue={location} placeholder="Town, city or postcode" /></label>
-          <label><span>PET TYPE</span><select name="pet" defaultValue={pet}><option value="all">All pets</option><option value="dogs">Dogs</option><option value="cats">Cats</option><option value="other pets">Other pets</option></select></label>
-          <label><span>BOARDING TYPE</span><select name="service" defaultValue={service}><option value="all">All services</option><option value="kennels">Kennels</option><option value="home boarding">Home boarding</option><option value="cattery">Cattery</option><option value="small pet boarding">Small pet boarding</option></select></label>
-          <button type="submit"><Search size={17} /> Search</button>
-        </form>
+        <p>Explore verified pet boarding businesses across England. Search and browse by map area.</p>
+
       </section>
 
       <DirectoryExplorer initialLocation={location} initialPet={pet} initialService={service} initialSort={sort} />
