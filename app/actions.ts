@@ -107,7 +107,7 @@ export async function reviewProviderListing(formData: FormData) {
   if (listingError || !listing) redirect("/admin?error=review");
 
   const licenceRequired = (listing.services ?? []).some((service: string) =>
-    ["Kennels", "Home boarding", "Cattery"].includes(service)
+    ["Kennels", "Home boarding", "Cattery", "Pet hotel", "Dog boarding", "Cat boarding"].includes(service)
   );
   if (decision === "verify" && licenceRequired &&
     (!listing.licence_number || !listing.licensing_council || !listing.licence_evidence_url)) {
