@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, PawPrint, ShieldCheck } from "lucide-react";
 
 export const metadata = {
-  title: "For pet boarding businesses | PawStay",
+  title: "For pet boarding businesses",
   description: "Introduce your pet boarding business to pet owners across England with PawStay.",
   alternates: { canonical: "/for-businesses" },
   openGraph: {
