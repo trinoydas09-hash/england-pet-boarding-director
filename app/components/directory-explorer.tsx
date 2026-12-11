@@ -44,6 +44,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   const refresh = useCallback((m: MapLibreMap, data: Listing[]) => {
     const bounds = m.getBounds();
     setVisible(data.filter((x) => bounds.contains([x.longitude, x.latitude])).map((x) => x.id));
+    setPage(1);
   }, []);
 
   const load = useCallback(async () => {
@@ -224,6 +225,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   );
   const pageCount = Math.max(1, Math.ceil(visibleItems.length / pageSize));
   const pagedItems = visibleItems.slice((page - 1) * pageSize, page * pageSize);
+  useEffect(() => { if (page > pageCount) setPage(pageCount); }, [page, pageCount]);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
