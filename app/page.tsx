@@ -58,7 +58,7 @@ export default function HomePage() {
       </div>
 
       <header className="site-header">
-        <a className="brand" href="/" aria-label="PawStay home">
+        <Link className="brand" href="/" aria-label="PawStay home">
           <span className="brand-mark"><Heart size={19} fill="currentColor" /></span>
           <span>pawstay<span className="brand-period">.</span></span>
         </a>
@@ -68,7 +68,7 @@ export default function HomePage() {
           <a href="#locations">Locations</a>
         </nav>
         <div className="header-actions">
-          <a className="owner-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></a>
+          <Link className="owner-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></Link>
           <a className="header-cta" href="#search">Find a stay <ArrowRight size={15} /></a>
           <button className="mobile-menu" aria-label="Open menu"><Menu size={22} /></button>
         </div>
@@ -95,7 +95,7 @@ export default function HomePage() {
             <label className="search-field pet-field">
               <span className="field-icon"><Dog size={19} /></span>
               <span className="field-content">
-                <span className="field-label">WHO'S COMING?</span>
+                <span className="field-label">WHO&apos;S COMING?</span>
                 <select name="pet" aria-label="Choose your pet" defaultValue="Dogs">
                   <option>Dogs</option>
                   <option>Cats</option>
@@ -159,7 +159,7 @@ export default function HomePage() {
           {categories.map((category, index) => {
             const Icon = category.icon;
             return (
-              <a className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
+              <Link className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
                 <div className={`category-illustration ${category.tone}`}><Icon size={42} strokeWidth={1.35} /><span className="category-number">0{index + 1}</span></div>
                 <div className="category-info"><div><h3>{category.title}</h3><p>{category.copy}</p></div><span className="round-arrow"><ArrowUpRight size={18} /></span></div>
               </a>
@@ -174,7 +174,7 @@ export default function HomePage() {
           <div className="steps">
             <div className="step"><span className="step-icon"><Search size={21} /></span><span className="step-number">01</span><h3>Search your area</h3><p>Choose a location and the kind of pet care you are looking for.</p></div>
             <div className="step"><span className="step-icon"><Star size={21} /></span><span className="step-number">02</span><h3>Explore providers</h3><p>Compare available information, services and provider details.</p></div>
-            <div className="step"><span className="step-icon"><CalendarDays size={21} /></span><span className="step-number">03</span><h3>Connect directly</h3><p>Contact a provider to ask questions and discuss your pet's stay.</p></div>
+            <div className="step"><span className="step-icon"><CalendarDays size={21} /></span><span className="step-number">03</span><h3>Connect directly</h3><p>Contact a provider to ask questions and discuss your pet&apos;s stay.</p></div>
           </div>
         </div>
       </section>
@@ -185,7 +185,7 @@ export default function HomePage() {
           <p>Start with a popular destination or search for a town closer to you. We are building a directory designed to cover the whole country.</p>
         </div>
         <div className="location-grid">
-          {locations.map((location, index) => <a href={`/search?location=${encodeURIComponent(location.name)}`} className="location-item" key={location.name}><span className="location-index">0{index + 1}</span><span><b>{location.name}</b><small>{location.detail}</small></span><ArrowUpRight size={17} /></a>)}
+          {locations.map((location, index) => <Link href={`/search?location=${encodeURIComponent(location.name)}`} className="location-item" key={location.name}><span className="location-index">0{index + 1}</span><span><b>{location.name}</b><small>{location.detail}</small></span><ArrowUpRight size={17} /></Link>)}
         </div>
         <p className="location-footnote">Location links are discovery starting points. Provider listings and coverage will be added as the directory grows.</p>
       </section>
@@ -193,13 +193,13 @@ export default function HomePage() {
       <section className="owner-banner">
         <div className="owner-icon"><Bone size={27} /></div>
         <div className="owner-copy"><span className="eyebrow light">FOR PET BOARDING BUSINESSES</span><h2>Good people deserve<br />to be <em>found.</em></h2><p>Help pet owners discover your boarding service. Get ready to grow your visibility with PawStay.</p></div>
-        <a className="owner-button" href="/for-businesses">List your business <ArrowUpRight size={17} /></a>
+        <Link className="owner-button" href="/for-businesses">List your business <ArrowUpRight size={17} /></Link>
         <div className="banner-decoration">✳</div>
       </section>
 
       <footer className="footer">
-        <div className="footer-top"><a className="brand footer-brand" href="/"><span className="brand-mark"><Heart size={18} fill="currentColor" /></span><span>pawstay<span className="brand-period">.</span></span></a><p>A more thoughtful way to discover pet boarding across England.</p><a className="back-top" href="#">Back to top ↑</a></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} PawStay. All rights reserved.</span><span>Built with pets in mind <Heart size={13} fill="currentColor" /></span><span className="footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></span></div>
+        <div className="footer-top"><Link className="brand footer-brand" href="/"><span className="brand-mark"><Heart size={18} fill="currentColor" /></span><span>pawstay<span className="brand-period">.</span></span></a><p>A more thoughtful way to discover pet boarding across England.</p><a className="back-top" href="#">Back to top ↑</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} PawStay. All rights reserved.</span><span>Built with pets in mind <Heart size={13} fill="currentColor" /></span><span className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></span></div>
       </footer>
     </main>
   );
