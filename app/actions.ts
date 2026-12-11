@@ -27,6 +27,7 @@ export async function createProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
+  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
   const address = clean(formData.get("public_address"));
   const phone = clean(formData.get("phone"));
   const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
@@ -53,7 +54,7 @@ export async function createProviderListing(formData: FormData) {
     redirect("/dashboard?error=required");
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect("/dashboard?error=coordinates");
-  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl]) {
+  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl, ...galleryUrls]) {
     if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect("/dashboard?error=url"); } }
   }
   if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect("/dashboard?error=email");
@@ -63,7 +64,7 @@ export async function createProviderListing(formData: FormData) {
 
   const baseSlug = slugify(businessName) || "pet-boarding";
   const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
-  const { error } = await supabase.from("provider_listings").insert({
+  const { data: created, error } = await supabase.from("provider_listings").insert({
     owner_id: user.id, slug, business_name: businessName, town, county, description,
     postcode_area: postcodeArea, public_address: address || null, full_postcode: fullPostcode || null,
     phone: phone || null, contact_email: contactEmail || null, website_url: websiteUrl || null,
@@ -72,8 +73,12 @@ export async function createProviderListing(formData: FormData) {
     social_links: Object.fromEntries([["Facebook", facebookUrl], ["Instagram", instagramUrl]].filter((entry) => entry[1])),
     latitude, longitude, photo_url: photoUrl || null,
     pet_types: petTypes, services, amenities, price_from: price,
-  });
-  if (error) redirect("/dashboard?error=save");
+  }).select("id").single();
+  if (error || !created) redirect("/dashboard?error=save");
+  if (galleryUrls.length) {
+    const { error: photoError } = await supabase.from("provider_listing_photos").insert(galleryUrls.map((url, index) => ({ listing_id: created.id, photo_url: url, sort_order: index + 1 })));
+    if (photoError) redirect("/dashboard?error=photos");
+  }
   revalidatePath("/dashboard");
   redirect("/dashboard?submitted=1");
 }
@@ -154,6 +159,7 @@ export async function updateProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
+  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
   const address = clean(formData.get("public_address"));
   const phone = clean(formData.get("phone"));
   const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
@@ -181,7 +187,7 @@ export async function updateProviderListing(formData: FormData) {
     redirect(`/dashboard/listings/${listingId}/edit?error=required`);
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect(`/dashboard/listings/${listingId}/edit?error=coordinates`);
-  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl]) {
+  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl, ...galleryUrls]) {
     if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect(`/dashboard/listings/${listingId}/edit?error=url`); } }
   }
   if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect(`/dashboard/listings/${listingId}/edit?error=email`);
@@ -214,6 +220,10 @@ export async function updateProviderListing(formData: FormData) {
   }).eq("id", listingId).eq("owner_id", user.id).eq("status", "draft").eq("is_verified", false).select("id").maybeSingle();
 
   if (error || !data) redirect(`/dashboard/listings/${listingId}/edit?error=not-editable`);
+  if (galleryUrls.length) {
+    const { error: photoError } = await supabase.from("provider_listing_photos").insert(galleryUrls.map((url, index) => ({ listing_id: listingId, photo_url: url, sort_order: index + 1 })));
+    if (photoError) redirect(`/dashboard/listings/${listingId}/edit?error=photos`);
+  }
   revalidatePath("/dashboard");
   revalidatePath("/admin");
   redirect("/dashboard?updated=1");
