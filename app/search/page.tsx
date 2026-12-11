@@ -21,7 +21,7 @@ export default async function SearchPage({
 }) {
   const params = await searchParams;
   const location = params.location ?? "";
-  const pet = params.pet ?? "all";
+  const pet = params.pet?.toLowerCase() ?? "all";
   const service = params.service ?? "all";
   const sort = params.sort ?? "recommended";
   const results = searchProviders({ location, pet, service, sort });
