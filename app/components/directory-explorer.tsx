@@ -46,7 +46,6 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   const refresh = useCallback((m: MapLibreMap, data: Listing[]) => {
     const bounds = m.getBounds();
     setVisible(data.filter((x) => bounds.contains([x.longitude, x.latitude])).map((x) => x.id));
-    setPage(1);
   }, []);
 
   const load = useCallback(async () => {
@@ -196,7 +195,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
         map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
         map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
       });
-      map.on("moveend", () => refresh(map, itemsRef.current));
+      map.on("moveend", () => { refresh(map, itemsRef.current); setPage(1); });
       setReady(true);
     });
 
