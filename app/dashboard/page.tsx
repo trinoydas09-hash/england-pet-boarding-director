@@ -15,7 +15,7 @@ type Listing = {
 
 export default async function DashboardPage({
   searchParams
-}: { searchParams: Promise<{ submitted?: string; updated?: string; error?: string }> }) {
+}: { searchParams: Promise<{ submitted?: string; updated?: string; error?: string; claim?: string }> }) {
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/auth");
@@ -48,6 +48,7 @@ export default async function DashboardPage({
         </div>
         {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
         {params.updated === "1" && <div className="dashboard-alert success">Your draft listing has been updated.</div>}
+        {params.claim === "submitted" && <div className="dashboard-alert success">Your business claim request has been submitted for admin review.</div>}
         {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : params.error === "photo" || params.error === "url" ? "Enter valid http or https URLs." : params.error === "email" ? "Enter a valid contact email." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
         {error && <div className="dashboard-alert">We could not load your listings. Please refresh the page.</div>}
 
