@@ -44,7 +44,7 @@ export async function createProviderListing(formData: FormData) {
     typeof value === "string" && ["Dogs", "Cats", "Other pets"].includes(value)
   );
   const services = formData.getAll("services").filter((value): value is string =>
-    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding"].includes(value)
+    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding", "Pet hotel", "Dog boarding", "Cat boarding"].includes(value)
   );
   const amenities = clean(formData.get("amenities")).split(",").map((item) => item.trim()).filter(Boolean).slice(0, 12);
   const priceRaw = clean(formData.get("price_from"));
