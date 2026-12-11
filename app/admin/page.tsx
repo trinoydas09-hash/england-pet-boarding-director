@@ -29,6 +29,7 @@ type Listing = {
   verification_status: "pending" | "verified" | "rejected" | "needs_review";
   verification_reviewed_at: string | null; verification_notes: string | null;
 };
+type ReviewPhoto = { id: string; listing_id: string; photo_url: string; alt_text: string; sort_order: number };
 type Claim = { id: string; listing_id: string; claimant_name: string; claimant_email: string; claimant_role: string; message: string; evidence_url: string | null; status: string; created_at: string; provider_listings: { business_name: string; town: string; county: string } | null };
 
 type AdminParams = { q?: string; status?: string; updated?: string; error?: string };
@@ -47,6 +48,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const listings = (data ?? []) as Listing[];
   const { data: claimData } = await supabase.from("provider_claim_requests").select("id,listing_id,claimant_name,claimant_email,claimant_role,message,evidence_url,status,created_at,provider_listings(business_name,town,county)").order("created_at", { ascending: false });
   const claims = (claimData ?? []) as unknown as Claim[];
+  const { data: photoData } = await supabase.from("provider_listing_photos").select("id,listing_id,photo_url,alt_text,sort_order").order("sort_order");
+  const reviewPhotos = (photoData ?? []) as ReviewPhoto[];
   const counts = {
     all: listings.length,
     pending: listings.filter((item) => item.verification_status === "pending" || item.verification_status === "needs_review").length,
@@ -112,7 +115,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {listing.licence_evidence_url && <a href={listing.licence_evidence_url} target="_blank" rel="noreferrer">Licence evidence <ExternalLink size={11}/></a>}
                 {listing.verification_reviewed_at && <span>Reviewed {new Date(listing.verification_reviewed_at).toLocaleDateString("en-GB")}</span>}
                 <span>{listing.latitude !== null && listing.longitude !== null ? `Map coordinates: ${listing.latitude.toFixed(5)}, ${listing.longitude.toFixed(5)}` : "No map coordinates"}</span>
-                {listing.photo_url && <a href={listing.photo_url} target="_blank" rel="noreferrer">Business photo <ExternalLink size={11}/></a>}
+                {listing.photo_url && <a href={listing.photo_url} target="_blank" rel="noreferrer">Cover photo <ExternalLink size={11}/></a>}
+                {reviewPhotos.filter((photo)=>photo.listing_id===listing.id).map((photo)=><a key={photo.id} href={photo.photo_url} target="_blank" rel="noreferrer">{photo.alt_text || "Gallery photo"} <ExternalLink size={11}/></a>)}
               </div>
               <form action={reviewProviderListing} className="admin-verification-form">
                 <input type="hidden" name="listing_id" value={listing.id}/>
