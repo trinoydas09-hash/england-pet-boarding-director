@@ -566,7 +566,7 @@ button,input,select{font:inherit}
  .explorer-sidebar{max-height:none;min-height:0;border-left:0;border-right:0;border-bottom:0}
  .explorer-sidebar.mobile-sheet{max-height:42vh;overflow:auto}
  .explorer-sidebar.mobile-sheet .explorer-filters{padding:13px 15px}
- .explorer-sidebar.mobile-sheet .explorer-results-list{display:none}
+ .explorer-sidebar.mobile-sheet .explorer-results-list{max-height:150px;overflow:auto}
  .explorer-results-heading{padding:13px 16px 8px}
  .explorer-results-list{padding:0 15px 14px}
  .mobile-map-toggle{display:block;position:fixed;z-index:30;bottom:16px;left:50%;transform:translateX(-50%)}
