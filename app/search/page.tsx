@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, MapPin, PawPrint, Search, SlidersHorizontal } from "lucide-react";
-import { searchProviders } from "@/lib/providers";
+import { getDirectoryProviders } from "@/lib/providers";
 
 type SearchParams = Promise<{
   location?: string;
@@ -24,7 +24,7 @@ export default async function SearchPage({
   const pet = params.pet?.toLowerCase() ?? "all";
   const service = params.service ?? "all";
   const sort = params.sort ?? "recommended";
-  const results = searchProviders({ location, pet, service, sort });
+  const results = await getDirectoryProviders({ location, pet, service, sort });
 
   return (
     <main className="directory-page">
@@ -60,25 +60,25 @@ export default async function SearchPage({
           </form>
         </div>
 
-        <div className="preview-notice"><span>PREVIEW DATA</span> These are fictional example listings for development and testing. They are not real providers, verified businesses or available services.</div>
+        <div className="preview-notice"><span>PREVIEW DATA</span> Only administrator-approved providers appear here when Supabase is connected. If you are seeing sample listings, the database is not configured yet.</div>
 
         {results.length ? (
           <div className="provider-grid">
             {results.map((provider) => (
               <article className="provider-card" key={provider.slug}>
-                <div className="provider-visual"><div className="provider-visual-mark"><PawPrint size={34} /></div><span>EXAMPLE LISTING</span></div>
+                <div className="provider-visual"><div className="provider-visual-mark"><PawPrint size={34} /></div><span>{provider.sample ? "EXAMPLE LISTING" : "VERIFIED DIRECTORY LISTING"}</span></div>
                 <div className="provider-card-body">
                   <div className="provider-location"><MapPin size={13} /> {provider.town}, {provider.county}</div>
                   <h3>{provider.name}</h3>
                   <p>{provider.description}</p>
                   <div className="provider-tags">{provider.petTypes.map((type) => <span key={type}>{type}</span>)}<span>{provider.service}</span></div>
-                  <div className="provider-card-footer"><span><small>Example price from</small><b>£{provider.priceFrom}<small> / night</small></b></span><Link href={`/providers/${provider.slug}`}>View profile <ArrowUpRight size={15} /></Link></div>
+                  <div className="provider-card-footer"><span><small>{provider.sample ? "Example price from" : "Price from"}</small><b>£{provider.priceFrom}<small> / night</small></b></span><Link href={`/providers/${provider.slug}`}>View profile <ArrowUpRight size={15} /></Link></div>
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="empty-results"><div><Search size={25} /></div><h3>No matching preview listings</h3><p>Try a broader location or remove one of the filters. Real provider listings will be connected after the database and onboarding phases.</p><Link href="/search">Clear all filters <ArrowUpRight size={15} /></Link></div>
+          <div className="empty-results"><div><Search size={25} /></div><h3>No matching preview listings</h3><p>Try a broader location or remove one of the filters. Try a broader location or remove one of the filters.</p><Link href="/search">Clear all filters <ArrowUpRight size={15} /></Link></div>
         )}
       </section>
       <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Directory preview · Sample data only</span></footer>
