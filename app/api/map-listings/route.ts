@@ -28,6 +28,8 @@ export async function GET(request: NextRequest) {
   const minPrice = minPriceRaw ? Number(minPriceRaw) : null;
   const maxPrice = maxPriceRaw ? Number(maxPriceRaw) : null;
 
+  // PostgREST's chained conditional filters exceed TypeScript's recursive inference depth.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let query: any = supabase.from("provider_listings")
     .select("id,slug,business_name,town,county,postcode_area,full_postcode,pet_types,services,amenities,price_from,latitude,longitude,photo_url,verification_status", { count: "exact" })
     .eq("status", "published").eq("is_verified", true).eq("verification_status", "verified")
