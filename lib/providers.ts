@@ -12,6 +12,7 @@ export type Provider = {
   postcodeArea: string;
   petTypes: PetType[];
   service: ServiceType;
+  services?: ServiceType[];
   description: string;
   features: string[];
   priceFrom: number | null;
@@ -170,6 +171,7 @@ function mapDatabaseProvider(row: Record<string, unknown>): Provider {
     postcodeArea: String(row.postcode_area ?? ""),
     petTypes: Array.isArray(row.pet_types) ? row.pet_types as PetType[] : [],
     service: (services[0] as ServiceType) ?? "Home boarding",
+    services: services as ServiceType[],
     description: String(row.description ?? ""),
     features: Array.isArray(row.amenities) ? row.amenities.map(String) : [],
     priceFrom: typeof row.price_from === "number" ? row.price_from : row.price_from ? Number(row.price_from) : null,
