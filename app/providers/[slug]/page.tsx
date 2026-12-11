@@ -5,6 +5,8 @@ import { ArrowLeft, Check, ExternalLink, Heart, MapPin, PawPrint, ShieldCheck, P
 import { getDirectoryProvider, providers } from "@/lib/providers";
 import { createProviderClaimRequest, submitProviderEnquiry } from "@/app/actions";
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return providers.map((provider) => ({ slug: provider.slug }));
 }
