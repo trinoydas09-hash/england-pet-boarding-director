@@ -6,6 +6,7 @@ import { createProviderListing, signOutProvider } from "@/app/actions";
 
 export const metadata = { title: "Provider dashboard | PawStay", robots: { index: false, follow: false } };
 
+type Enquiry = { id: string; listing_id: string; sender_name: string; sender_email: string; sender_phone: string | null; message: string; status: string; created_at: string; provider_listings: { business_name: string } | null };
 type Listing = {
   id: string; business_name: string; town: string; county: string;
   status: "draft" | "published" | "suspended"; is_verified: boolean;
@@ -25,6 +26,8 @@ export default async function DashboardPage({
     .select("id,business_name,town,county,status,is_verified,created_at,slug,verification_status")
     .eq("owner_id", user.id).order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
+  const { data: enquiryData } = await supabase.from("provider_enquiries").select("id,listing_id,sender_name,sender_email,sender_phone,message,status,created_at,provider_listings(business_name)").order("created_at", { ascending: false });
+  const enquiries = (enquiryData ?? []) as unknown as Enquiry[];
   const counts = {
     total: listings.length,
     review: listings.filter((item) => item.status === "draft").length,
@@ -67,6 +70,12 @@ export default async function DashboardPage({
               {listing.status === "suspended" && <span className="owner-listing-note">Contact PawStay support for review.</span>}
             </article>
           ))}</div> : <div className="dashboard-empty"><div><PlusCircle size={25}/></div><h3>Your first listing starts here</h3><p>Add your business details below. Your submission stays private until it has been reviewed.</p></div>}
+        </section>
+        <section className="dashboard-section">
+          <div className="dashboard-section-title"><div><span className="eyebrow">CUSTOMER MESSAGES</span><h2>{enquiries.length} enquiries</h2></div><span className="dashboard-count">Private to your account</span></div>
+          {enquiries.length ? <div className="dashboard-list">{enquiries.map((enquiry)=><article className="dashboard-listing owner-listing" key={enquiry.id}>
+            <div className="dashboard-listing-copy"><h3>{enquiry.sender_name} · {enquiry.provider_listings?.business_name ?? "Your listing"}</h3><p><a href={`mailto:${enquiry.sender_email}`}>{enquiry.sender_email}</a>{enquiry.sender_phone ? ` · ${enquiry.sender_phone}` : ""}</p><small>{new Date(enquiry.created_at).toLocaleString("en-GB")} · {enquiry.status}</small><p>{enquiry.message}</p></div>
+          </article>)}</div> : <div className="dashboard-empty"><h3>No enquiries yet</h3><p>Messages from pet owners will appear here when a verified profile receives an enquiry.</p></div>}
         </section>
         <section className="dashboard-section create-listing-section">
           <div className="dashboard-section-title"><div><span className="eyebrow">ADD A BUSINESS</span><h2>Submit a new listing</h2></div><span className="dashboard-count"><ShieldCheck size={15}/> Review required</span></div>
