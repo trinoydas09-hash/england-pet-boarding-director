@@ -81,7 +81,7 @@ export default async function DashboardPage({
             <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" placeholder="Link to council licence or supporting evidence"/></label>
 
             <div className="listing-form-row"><label>Latitude (optional)<input name="latitude" type="number" min="49.8" max="55.9" step="any" placeholder="e.g. 51.4545"/></label><label>Longitude (optional)<input name="longitude" type="number" min="-6.5" max="2.1" step="any" placeholder="e.g. -2.5879"/></label></div>
-            <label>Business photo URL (optional)<input name="photo_url" type="url" placeholder="https://…"/></label>
+            <label>Cover photo URL (optional)<input name="photo_url" type="url" placeholder="https://…"/></label><label>Additional business photo URLs (optional, comma or new-line separated)<textarea name="gallery_photo_urls" rows={3} placeholder="https://photo-one… , https://photo-two…"/></label>
             <p className="dashboard-footnote">Map coordinates must be the real business location in England. Listings without both coordinates stay off the map. PawStay reviews location accuracy before publishing.</p>
             <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item}/> {item}</label>)}</div></fieldset>
             <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item}/> {item}</label>)}</div></fieldset>
