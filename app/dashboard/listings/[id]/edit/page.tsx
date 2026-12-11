@@ -8,7 +8,7 @@ export const metadata = { title: "Edit draft listing | PawStay", robots: { index
 
 type Listing = {
   id: string; business_name: string; town: string; county: string; postcode_area: string;
-  description: string; pet_types: string[]; services: string[]; amenities: string[]; price_from: number | null;
+  description: string; pet_types: string[]; services: string[]; amenities: string[]; price_from: number | null; latitude:number|null; longitude:number|null; photo_url:string|null;
 };
 
 export default async function EditListingPage({ params, searchParams }: {
@@ -22,7 +22,7 @@ export default async function EditListingPage({ params, searchParams }: {
   if (!user) redirect("/auth");
 
   const { data } = await supabase.from("provider_listings")
-    .select("id,business_name,town,county,postcode_area,description,pet_types,services,amenities,price_from,status,is_verified")
+    .select("id,business_name,town,county,postcode_area,description,pet_types,services,amenities,price_from,latitude,longitude,photo_url,status,is_verified")
     .eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!data || data.status !== "draft" || data.is_verified) notFound();
   const listing = data as Listing;
@@ -35,13 +35,15 @@ export default async function EditListingPage({ params, searchParams }: {
       </header>
       <div className="dashboard-wrap edit-listing-wrap">
         <div className="dashboard-heading"><div><span className="eyebrow">OWNER WORKSPACE</span><h1>Edit your <em>draft.</em></h1><p>Keep your business details accurate before the PawStay review.</p></div></div>
-        {query.error && <div className="dashboard-alert">{query.error === "required" ? "Complete all required fields and select at least one pet type and service." : query.error === "price" ? "Enter a valid starting price." : "This draft could not be updated. Please try again."}</div>}
+        {query.error && <div className="dashboard-alert">{query.error === "required" ? "Complete all required fields and select at least one pet type and service." : query.error === "price" ? "Enter a valid starting price." : query.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : query.error === "photo" ? "Enter a valid http or https photo URL." : "This draft could not be updated. Please try again."}</div>}
         <section className="dashboard-section">
           <form action={updateProviderListing} className="listing-form">
             <input type="hidden" name="listing_id" value={listing.id}/>
             <label>Business name *<input name="business_name" required minLength={2} maxLength={120} defaultValue={listing.business_name}/></label>
             <div className="listing-form-row"><label>Town or city *<input name="town" required maxLength={100} defaultValue={listing.town}/></label><label>County *<input name="county" required maxLength={100} defaultValue={listing.county}/></label><label>Postcode area<input name="postcode_area" maxLength={8} defaultValue={listing.postcode_area ?? ""}/></label></div>
             <label>Business description<textarea name="description" rows={5} maxLength={5000} defaultValue={listing.description ?? ""}/></label>
+            <div className="listing-form-row"><label>Latitude (optional)<input name="latitude" type="number" min="49.8" max="55.9" step="any" defaultValue={listing.latitude ?? ""}/></label><label>Longitude (optional)<input name="longitude" type="number" min="-6.5" max="2.1" step="any" defaultValue={listing.longitude ?? ""}/></label></div>
+            <label>Business photo URL (optional)<input name="photo_url" type="url" defaultValue={listing.photo_url ?? ""} placeholder="https://…"/></label>
             <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item} defaultChecked={(listing.pet_types ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
             <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item} defaultChecked={(listing.services ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
             <div className="listing-form-row"><label>Facilities / amenities<input name="amenities" defaultValue={(listing.amenities ?? []).join(", ")}/></label><label>Starting price per night (£)<input name="price_from" type="number" min="0" max="100000" step="0.01" defaultValue={listing.price_from ?? ""}/></label></div>
