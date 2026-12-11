@@ -66,3 +66,23 @@ export async function signOutProvider() {
   if (supabase) await supabase.auth.signOut();
   redirect("/");
 }
+
+export async function reviewProviderListing(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || user.app_metadata?.role !== "admin") redirect("/");
+  const listingId = clean(formData.get("listing_id"));
+  const decision = clean(formData.get("decision"));
+  if (!listingId || !["publish", "suspend"].includes(decision)) redirect("/admin?error=invalid");
+
+  const { error } = await supabase.rpc("admin_review_provider_listing", {
+    p_listing_id: listingId,
+    p_status: decision === "publish" ? "published" : "suspended",
+    p_is_verified: decision === "publish"
+  });
+  if (error) redirect("/admin?error=review");
+  revalidatePath("/admin");
+  revalidatePath("/search");
+  redirect("/admin?updated=1");
+}
