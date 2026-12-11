@@ -60,7 +60,6 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     if (!container) return;
 
     let styleReady = false;
-    let timeoutId: number | undefined;
     setReady(false);
     setMapError("");
 
@@ -96,13 +95,13 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     };
 
     map.on("error", handleMapError);
-    timeoutId = window.setTimeout(() => {
+    const timeoutId = window.setTimeout(() => {
       if (!styleReady) setMapError("The map is taking too long to load. Check your connection and retry.");
     }, 20000);
 
     map.once("load", () => {
       styleReady = true;
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      window.clearTimeout(timeoutId);
       setMapError("");
       map.addSource("providers", {
         type: "geojson",
@@ -181,7 +180,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     });
 
     return () => {
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      window.clearTimeout(timeoutId);
       map.off("error", handleMapError);
       popup.current?.remove();
       popup.current = null;
