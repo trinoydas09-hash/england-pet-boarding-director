@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const minPrice = minPriceRaw ? Number(minPriceRaw) : null;
   const maxPrice = maxPriceRaw ? Number(maxPriceRaw) : null;
 
-  let query = supabase.from("provider_listings")
+  let query: any = supabase.from("provider_listings")
     .select("id,slug,business_name,town,county,postcode_area,full_postcode,pet_types,services,amenities,price_from,latitude,longitude,photo_url,verification_status", { count: "exact" })
     .eq("status", "published").eq("is_verified", true).eq("verification_status", "verified")
     .not("latitude", "is", null).not("longitude", "is", null);
