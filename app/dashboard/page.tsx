@@ -9,7 +9,7 @@ export const metadata = { title: "Provider dashboard | PawStay", robots: { index
 type Listing = {
   id: string; business_name: string; town: string; county: string;
   status: "draft" | "published" | "suspended"; is_verified: boolean;
-  created_at: string; slug: string;
+  created_at: string; slug: string; verification_status: string;
 };
 
 export default async function DashboardPage({
@@ -22,13 +22,13 @@ export default async function DashboardPage({
   if (!user) redirect("/auth");
 
   const { data, error } = await supabase.from("provider_listings")
-    .select("id,business_name,town,county,status,is_verified,created_at,slug")
+    .select("id,business_name,town,county,status,is_verified,created_at,slug,verification_status")
     .eq("owner_id", user.id).order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
   const counts = {
     total: listings.length,
     review: listings.filter((item) => item.status === "draft").length,
-    published: listings.filter((item) => item.status === "published" && item.is_verified).length,
+    published: listings.filter((item) => item.status === "published" && item.is_verified && item.verification_status === "verified").length,
     suspended: listings.filter((item) => item.status === "suspended").length
   };
 
@@ -45,7 +45,7 @@ export default async function DashboardPage({
         </div>
         {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
         {params.updated === "1" && <div className="dashboard-alert success">Your draft listing has been updated.</div>}
-        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : params.error === "photo" ? "Enter a valid http or https photo URL." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
+        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : params.error === "photo" || params.error === "url" ? "Enter valid http or https URLs." : params.error === "email" ? "Enter a valid contact email." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
         {error && <div className="dashboard-alert">We could not load your listings. Please refresh the page.</div>}
 
         <section className="owner-stat-grid" aria-label="Your listing summary">
@@ -61,7 +61,7 @@ export default async function DashboardPage({
             <article className="dashboard-listing owner-listing" key={listing.id}>
               <div className="dashboard-listing-icon"><PawPrint size={22}/></div>
               <div className="dashboard-listing-copy"><h3>{listing.business_name}</h3><p>{listing.town}, {listing.county}</p><small>Submitted {new Date(listing.created_at).toLocaleDateString("en-GB")}</small></div>
-              <span className={`listing-status ${listing.status}`}>{listing.status === "draft" ? "Under review" : listing.status === "published" && listing.is_verified ? "Published & verified" : listing.status}</span>
+              <span className={`listing-status ${listing.status}`}>{listing.verification_status === "verified" && listing.status === "published" ? "Verified & published" : listing.verification_status === "rejected" ? "Rejected" : listing.verification_status === "needs_review" ? "Needs review" : "Pending verification"}</span>
               {listing.status === "draft" && !listing.is_verified && <Link href={`/dashboard/listings/${listing.id}/edit`} className="listing-view"><Edit3 size={13}/> Edit draft</Link>}
               {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View listing <ArrowUpRight size={14}/></Link>}
               {listing.status === "suspended" && <span className="owner-listing-note">Contact PawStay support for review.</span>}
@@ -74,6 +74,12 @@ export default async function DashboardPage({
             <label>Business name *<input name="business_name" required minLength={2} maxLength={120} placeholder="e.g. Greenfield Pet Boarding"/></label>
             <div className="listing-form-row"><label>Town or city *<input name="town" required maxLength={100} placeholder="e.g. Bristol"/></label><label>County *<input name="county" required maxLength={100} placeholder="e.g. Somerset"/></label><label>Postcode area<input name="postcode_area" maxLength={8} placeholder="e.g. BS"/></label></div>
             <label>Business description<textarea name="description" rows={4} maxLength={5000} placeholder="Tell pet owners about your boarding service, facilities and approach to care."/></label>
+            <label>Full business address<input name="public_address" maxLength={250} placeholder="Street address (public listing)"/></label>
+            <div className="listing-form-row"><label>Full postcode<input name="full_postcode" maxLength={10} placeholder="e.g. BS1 1AA"/></label><label>Business phone<input name="phone" type="tel" maxLength={40}/></label><label>Contact email<input name="contact_email" type="email" maxLength={254}/></label></div>
+            <div className="listing-form-row"><label>Website URL<input name="website_url" type="url" placeholder="https://…"/></label><label>Facebook URL<input name="facebook_url" type="url" placeholder="https://…"/></label><label>Instagram URL<input name="instagram_url" type="url" placeholder="https://…"/></label></div>
+            <div className="listing-form-row"><label>Licence number (if applicable)<input name="licence_number" maxLength={100}/></label><label>Licensing council<input name="licensing_council" maxLength={160} placeholder="Local authority"/></label></div>
+            <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" placeholder="Link to council licence or supporting evidence"/></label>
+
             <div className="listing-form-row"><label>Latitude (optional)<input name="latitude" type="number" min="49.8" max="55.9" step="any" placeholder="e.g. 51.4545"/></label><label>Longitude (optional)<input name="longitude" type="number" min="-6.5" max="2.1" step="any" placeholder="e.g. -2.5879"/></label></div>
             <label>Business photo URL (optional)<input name="photo_url" type="url" placeholder="https://…"/></label>
             <p className="dashboard-footnote">Map coordinates must be the real business location in England. Listings without both coordinates stay off the map. PawStay reviews location accuracy before publishing.</p>
