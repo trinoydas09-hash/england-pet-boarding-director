@@ -364,3 +364,22 @@ button,input,select{font:inherit}
 .admin-page .dashboard-alert{display:flex;align-items:center;gap:8px}
 @media(max-width:900px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.admin-stat-grid{gap:9px}.admin-stat-card{padding:15px;min-height:130px}.admin-stat-card strong{font-size:25px}.admin-filter-bar{align-items:stretch;flex-direction:column}.admin-search,.admin-status-filter{width:100%;height:44px}.admin-filter-submit{width:100%}.admin-clear-filter{text-align:center}.admin-listings-section{padding:18px 13px}.admin-listing-details{align-items:flex-start;flex-direction:column;gap:8px}.admin-review-card{padding:15px}}
+
+
+/* Phase 7 — Owner dashboard workspace */
+.owner-wrap{max-width:1180px}
+.owner-dashboard .dashboard-user small{display:flex;align-items:center;gap:6px;color:#66836b;font-size:9px;margin-top:3px}
+.owner-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 23px}
+.owner-stat-card{background:#fff;border:1px solid #e9e9e2;padding:18px;min-height:112px;display:flex;flex-direction:column;align-items:flex-start}
+.owner-stat-card>span{width:32px;height:32px;display:grid;place-items:center;background:#edf1eb;color:#56745d;margin-bottom:11px}
+.owner-stat-card>span.review{background:#f4eee3;color:#a17d4e}
+.owner-stat-card>span.live{background:#e8f1e8;color:#557a5d}
+.owner-stat-card>span.paused{background:#f8eae7;color:#a66d61}
+.owner-stat-card small{font-size:9px;color:#7d8980}
+.owner-stat-card strong{font:500 25px 'Playfair Display',serif;color:#29483c;margin-top:3px}
+.owner-listing{flex-wrap:wrap}
+.owner-listing-note{font-size:9px;color:#9b7468;margin-left:auto}
+.edit-listing-wrap{max-width:900px}
+.back-home{display:flex;align-items:center;gap:6px;color:#718076;font-size:10px}
+.edit-listing-wrap .dashboard-heading{margin-bottom:25px}
+@media(max-width:760px){.owner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.owner-stat-card{padding:14px;min-height:105px}.owner-listing-note{margin-left:57px}}
