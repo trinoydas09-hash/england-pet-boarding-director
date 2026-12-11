@@ -1,31 +1,78 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
 export const dynamic = "force-dynamic";
 
-type MapRow = { id:string; slug:string; business_name:string; town:string; county:string; pet_types:string[]|null; services:string[]|null; latitude:number; longitude:number; photo_url:string|null };
-const clean = (value:string|null) => (value??"").trim().replace(/[%,_()"]/g,"").slice(0,100);
+type MapRow = {
+  id: string; slug: string; business_name: string; town: string; county: string;
+  postcode_area: string | null; full_postcode: string | null; pet_types: string[] | null;
+  services: string[] | null; amenities: string[] | null; price_from: number | null;
+  latitude: number; longitude: number; photo_url: string | null;
+  verification_status: string;
+};
 
-export async function GET(request:NextRequest) {
- const supabase=await createSupabaseServerClient();
- if(!supabase)return NextResponse.json({listings:[],totalCount:0});
- const params=request.nextUrl.searchParams, location=clean(params.get("location")), pet=clean(params.get("pet")).toLowerCase(), service=clean(params.get("service")).toLowerCase();
- let query=supabase.from("provider_listings").select("id,slug,business_name,town,county,pet_types,services,latitude,longitude,photo_url",{count:"exact"})
-  .eq("status","published").eq("is_verified",true).not("latitude","is",null).not("longitude","is",null);
- if(location)query=query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%`);
- if(pet&&pet!=="all")query=query.contains("pet_types",[pet==="other pets"?"Other pets":pet[0].toUpperCase()+pet.slice(1)]);
- const serviceValues:Record<string,string>={kennels:"Kennels","home boarding":"Home boarding",cattery:"Cattery","small pet boarding":"Small pet boarding"};
- if(serviceValues[service])query=query.contains("services",[serviceValues[service]]);
- const first=await query.range(0,999);
- if(first.error)return NextResponse.json({listings:[],error:"Unable to load map listings."},{status:503});
- const totalCount=first.count??0;
- if(totalCount>10000)return NextResponse.json({listings:[],totalCount,error:"More than 10,000 mapped providers match. Narrow your filters to keep the map responsive."},{status:413});
- const rows:MapRow[]=(first.data??[]) as MapRow[];
- for(let offset=1000;offset<totalCount;offset+=1000){
-  const page=await query.range(offset,Math.min(offset+999,totalCount-1));
-  if(page.error)return NextResponse.json({listings:[],error:"Unable to load all map listings."},{status:503});
-  rows.push(...((page.data??[]) as MapRow[]));
- }
- const listings=rows.filter(r=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&r.latitude>=49.8&&r.latitude<=55.9&&r.longitude>=-6.5&&r.longitude<=2.1)
-  .map(r=>({id:r.id,slug:r.slug,name:r.business_name,town:r.town,county:r.county,petTypes:r.pet_types??[],services:r.services??[],latitude:r.latitude,longitude:r.longitude,photoUrl:r.photo_url}));
- return NextResponse.json({listings,totalCount:listings.length},{headers:{"Cache-Control":"private, max-age=20, stale-while-revalidate=40"}});
+const clean = (value: string | null) => (value ?? "").trim().replace(/[%,_()"]/g, "").slice(0, 100);
+
+export async function GET(request: NextRequest) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return NextResponse.json({ listings: [], totalCount: 0 });
+
+  const params = request.nextUrl.searchParams;
+  const location = clean(params.get("location"));
+  const pet = clean(params.get("pet")).toLowerCase();
+  const service = clean(params.get("service")).toLowerCase();
+  const facility = clean(params.get("facility")).toLowerCase();
+  const licence = clean(params.get("licence")).toLowerCase();
+  const minPriceRaw = params.get("minPrice");
+  const maxPriceRaw = params.get("maxPrice");
+  const minPrice = minPriceRaw ? Number(minPriceRaw) : null;
+  const maxPrice = maxPriceRaw ? Number(maxPriceRaw) : null;
+
+  let query = supabase.from("provider_listings")
+    .select("id,slug,business_name,town,county,postcode_area,full_postcode,pet_types,services,amenities,price_from,latitude,longitude,photo_url,verification_status", { count: "exact" })
+    .eq("status", "published").eq("is_verified", true).eq("verification_status", "verified")
+    .not("latitude", "is", null).not("longitude", "is", null);
+
+  if (location) query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%,full_postcode.ilike.%${location}%,public_address.ilike.%${location}%`);
+  if (pet && pet !== "all") {
+    const value = pet === "other pets" ? "Other pets" : pet[0].toUpperCase() + pet.slice(1);
+    query = query.contains("pet_types", [value]);
+  }
+  const serviceValues: Record<string, string> = {
+    kennels: "Kennels", "home boarding": "Home boarding", cattery: "Cattery",
+    "small pet boarding": "Small pet boarding",
+  };
+  if (serviceValues[service]) query = query.contains("services", [serviceValues[service]]);
+  if (facility) query = query.contains("amenities", [facility]);
+  if (minPrice !== null && Number.isFinite(minPrice) && minPrice >= 0) query = query.gte("price_from", minPrice);
+  if (maxPrice !== null && Number.isFinite(maxPrice) && maxPrice >= 0) query = query.lte("price_from", maxPrice);
+  if (licence === "details") query = query.not("licence_number", "is", null);
+  if (licence === "reviewed") query = query.not("licence_checked_at", "is", null);
+
+  const first = await query.range(0, 999);
+  if (first.error) return NextResponse.json({ listings: [], error: "Unable to load verified listings." }, { status: 503 });
+  const totalCount = first.count ?? 0;
+  if (totalCount > 10000) return NextResponse.json({ listings: [], totalCount, error: "More than 10,000 mapped providers match. Narrow your filters." }, { status: 413 });
+
+  const rows: MapRow[] = (first.data ?? []) as MapRow[];
+  for (let offset = 1000; offset < totalCount; offset += 1000) {
+    const page = await query.range(offset, Math.min(offset + 999, totalCount - 1));
+    if (page.error) return NextResponse.json({ listings: [], error: "Unable to load all map listings." }, { status: 503 });
+    rows.push(...((page.data ?? []) as MapRow[]));
+  }
+
+  const listings = rows
+    .filter((row) => Number.isFinite(row.latitude) && Number.isFinite(row.longitude)
+      && row.latitude >= 49.8 && row.latitude <= 55.9 && row.longitude >= -6.5 && row.longitude <= 2.1)
+    .map((row) => ({
+      id: row.id, slug: row.slug, name: row.business_name, town: row.town, county: row.county,
+      postcodeArea: row.postcode_area, fullPostcode: row.full_postcode, petTypes: row.pet_types ?? [],
+      services: row.services ?? [], amenities: row.amenities ?? [], priceFrom: row.price_from,
+      latitude: row.latitude, longitude: row.longitude, photoUrl: row.photo_url,
+      verificationStatus: row.verification_status,
+    }));
+
+  return NextResponse.json({ listings, totalCount: listings.length }, {
+    headers: { "Cache-Control": "private, max-age=20, stale-while-revalidate=40" },
+  });
 }
