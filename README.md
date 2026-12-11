@@ -50,3 +50,14 @@ Use original, licensed or explicitly permitted imagery and content. Do not copy 
 - Preview records live in `lib/providers.ts` and are deliberately fictional.
 - Every preview listing is visibly labelled as sample data; no business, verification, availability or booking claims are made.
 - Search and profile pages are presentation and filtering previews. Supabase-backed live listings, owner enquiries and admin verification are planned for later phases.
+
+
+## Phase 3 — Supabase backend foundation
+
+- Added pinned `@supabase/ssr@0.12.7` and `@supabase/supabase-js@2.120.0` dependencies.
+- Added cookie-aware server and browser client helpers.
+- Added `supabase/schema.sql` as a reviewed starter schema; it is not applied to any remote project.
+- Public queries return only published and administrator-verified listings. Owners can manage their own records, while moderation fields are excluded from owner column grants.
+- Search and profile pages read approved database listings when environment variables are configured; fictional preview records remain as a local fallback.
+- Copy `.env.example` to `.env.local` and supply the URL and publishable key from a dedicated PawStay Supabase project.
+- No existing Supabase project was modified. A dedicated PawStay project still needs to be selected/created before live database verification.
