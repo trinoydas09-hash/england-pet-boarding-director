@@ -591,3 +591,8 @@ button,input,select{font:inherit}
   padding:11px 16px;border:0;border-radius:3px;background:#29483c;color:#fff;
   font-size:10px;font-weight:700;cursor:pointer}
 .map-error button:hover{background:#385d4c}
+
+.explorer-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-top:1px solid #ecece5;color:#7a897e;font-size:9px}
+.explorer-pagination button{padding:8px 12px;border:1px solid #dfe5dc;background:#fff;color:#405b4a;font-size:9px;cursor:pointer}
+.explorer-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:680px){.explorer-filters{gap:11px}.explorer-filter-row{gap:8px}.explorer-pagination{padding:12px 0}}
