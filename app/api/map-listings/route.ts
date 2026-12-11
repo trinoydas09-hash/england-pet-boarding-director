@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     .not("latitude", "is", null).not("longitude", "is", null).limit(1000);
   if (location) query = query.or(`town.ilike.%${location}%,county.ilike.%${location}%,postcode_area.ilike.%${location}%`);
   if (pet && pet !== "all") query = query.contains("pet_types", [pet === "other pets" ? "Other pets" : pet[0].toUpperCase() + pet.slice(1)]);
-  if (service && service !== "all") query = query.contains("services", [service.replace(/\b\w/g, c => c.toUpperCase())]);
+  if (service && service !== "all") { const serviceValue: Record<string,string> = { kennels:"Kennels", "home boarding":"Home boarding", cattery:"Cattery", "small pet boarding":"Small pet boarding" }; if (serviceValue[service]) query = query.contains("services", [serviceValue[service]]); }
   const { data, error } = await query;
   if (error) return NextResponse.json({ listings: [], error: "Unable to load map listings." }, { status: 503 });
   const listings = (data ?? []).filter(r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude) && r.latitude >= 49.8 && r.latitude <= 55.9 && r.longitude >= -6.5 && r.longitude <= 2.1)
