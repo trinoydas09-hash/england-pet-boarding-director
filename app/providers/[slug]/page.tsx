@@ -19,7 +19,7 @@ const safeExternalUrl = (value: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const provider = await getDirectoryProvider(slug);
-  const title = provider ? `${provider.name} | PawStay` : "Provider not found | PawStay";
+  const title = provider ? provider.name : "Provider not found";
   const description = provider?.description || "Explore pet boarding business details on PawStay.";
   return {
     title, description,
