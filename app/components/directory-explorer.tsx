@@ -11,7 +11,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre GL JS v6 requires an explicit worker URL when bundled by Next.js.
 maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
 
-type Listing = { id: string; slug: string; name: string; town: string; county: string; postcodeArea: string | null; fullPostcode: string | null; petTypes: string[]; services: string[]; amenities: string[]; priceFrom: number | null; latitude: number; longitude: number; photoUrl: string | null; verificationStatus: string };
+type Listing = { id: string; slug: string; name: string; town: string; county: string; postcodeArea: string | null; fullPostcode: string | null; petTypes: string[]; services: string[]; amenities: string[]; priceFrom: number | null; latitude: number | null; longitude: number | null; photoUrl: string | null; address?: string | null };
 type Props = { initialLocation: string; initialPet: string; initialService: string; initialSort: string };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -21,8 +21,10 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   const popup = useRef<Popup | null>(null);
   const itemsRef = useRef<Listing[]>([]);
   const [items, setItems] = useState<Listing[]>([]);
+  const [mapItems, setMapItems] = useState<Listing[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [visible, setVisible] = useState<string[]>([]);
-  itemsRef.current = items;
+  itemsRef.current = mapItems;
   const [location, setLocation] = useState(initialLocation);
   const [pet, setPet] = useState(initialPet || "all");
   const [service, setService] = useState(initialService || "all");
@@ -51,18 +53,26 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ location, pet, service, facility, licence, minPrice, maxPrice });
-      const response = await fetch("/api/map-listings?" + params, { cache: "no-store" });
-      if (!response.ok) throw new Error("Unable to load verified listings. Please try again.");
-      const data = await response.json();
-      setItems(Array.isArray(data.listings) ? data.listings : []);
+      const params = new URLSearchParams({ location, pet, service, facility, licence, minPrice, maxPrice, sort, page: String(page) });
+      const mapParams = new URLSearchParams({ location, pet, service, facility, licence, minPrice, maxPrice });
+      const [searchResponse, mapResponse] = await Promise.all([
+        fetch("/api/search-listings?" + params, { cache: "no-store" }),
+        fetch("/api/map-listings?" + mapParams, { cache: "no-store" }),
+      ]);
+      if (!searchResponse.ok || !mapResponse.ok) throw new Error("Unable to load verified listings. Please try again.");
+      const [searchData, mapData] = await Promise.all([searchResponse.json(), mapResponse.json()]);
+      setItems(Array.isArray(searchData.listings) ? searchData.listings : []);
+      setTotalCount(Number(searchData.totalCount) || 0);
+      setMapItems(Array.isArray(mapData.listings) ? mapData.listings : []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Verified listings are temporarily unavailable.");
       setItems([]);
+      setMapItems([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
-  }, [location, pet, service, facility, licence, minPrice, maxPrice]);
+  }, [location, pet, service, facility, licence, minPrice, maxPrice, sort, page]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -203,14 +213,14 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    const features = items.map((item) => ({
+    const features = mapItems.map((item) => ({
       type: "Feature" as const,
-      geometry: { type: "Point" as const, coordinates: [item.longitude, item.latitude] },
+      geometry: { type: "Point" as const, coordinates: [item.longitude as number, item.latitude as number] },
       properties: { id: item.id },
     }));
     (map.getSource("providers") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features });
-    refresh(map, items);
-  }, [items, ready, refresh]);
+    refresh(map, mapItems);
+  }, [mapItems, ready, refresh]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -220,11 +230,11 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   }, [view, full, ready]);
 
   const visibleItems = useMemo(
-    () => items.filter((item) => visible.includes(item.id)).sort((a, b) => sort === "town" ? a.town.localeCompare(b.town) : sort === "price-low" ? (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity) : sort === "price-high" ? (b.priceFrom ?? -Infinity) - (a.priceFrom ?? -Infinity) : a.name.localeCompare(b.name)),
-    [items, visible, sort],
+    () => items.filter((item) => item.latitude === null || item.longitude === null || visible.includes(item.id)),
+    [items, visible],
   );
-  const pageCount = Math.max(1, Math.ceil(visibleItems.length / pageSize));
-  const pagedItems = visibleItems.slice((page - 1) * pageSize, page * pageSize);
+  const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+  const pagedItems = visibleItems;
   useEffect(() => { if (page > pageCount) setPage(pageCount); }, [page, pageCount]);
 
   function submit(event: React.FormEvent) {
@@ -253,12 +263,12 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
           <label>LICENCE INFORMATION<select value={licence} onChange={(event) => setLicence(event.target.value)}><option value="all">All verified providers</option><option value="details">Licence details supplied</option><option value="reviewed">Licence information reviewed</option></select></label>
           <button className="explorer-search-button"><Search size={16} /> Update search</button>
         </form>
-        <div className="explorer-results-heading"><div><span className="eyebrow">CURRENT MAP AREA</span><h3>{loading ? "Loading…" : visibleItems.length + " places in view"}</h3></div><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort results"><option value="recommended">Name</option><option value="town">Town</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
+        <div className="explorer-results-heading"><div><span className="eyebrow">VERIFIED SEARCH RESULTS</span><h3>{loading ? "Loading…" : totalCount + " businesses found"}</h3></div><select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} aria-label="Sort results"><option value="recommended">Name</option><option value="town">Town</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
         <div className="explorer-results-list">
           {error && <p className="explorer-empty">{error}</p>}
-          {!loading && !error && !visibleItems.length && <div className="explorer-empty"><PawPrint size={24} /><strong>No verified providers in this map area yet.</strong><span>Only approved businesses with saved coordinates appear here. No demo businesses or placeholder coordinates are shown.</span></div>}
+          {!loading && !error && !visibleItems.length && <div className="explorer-empty"><PawPrint size={24} /><strong>{totalCount ? "No mapped businesses in this map area." : "No verified providers match these filters yet."}</strong><span>Businesses without map coordinates can still appear in search results. Only approved businesses with real coordinates appear as map markers.</span></div>}
           {pagedItems.map((item) => <article className="explorer-listing" key={item.id}>{item.photoUrl ? <Image src={item.photoUrl} alt={item.name} width={152} height={152} unoptimized /> : <div className="explorer-listing-placeholder"><PawPrint size={20} /></div>}<div><span>{item.town}, {item.county}</span><strong>{item.name}</strong><small>{item.services.join(" · ")}{item.priceFrom !== null ? " · From £" + Number(item.priceFrom).toFixed(2) : ""}</small><Link href={"/providers/" + item.slug}>View details</Link></div></article>)}
-          {visibleItems.length > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}
+          {totalCount > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}
         </div>
       </aside>
       <div className="explorer-map-column">
@@ -270,7 +280,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
           <div ref={node} className="explorer-map" aria-label="Interactive map of England" />
           {!ready && !mapError && <div className="map-loading" role="status">Preparing England map…</div>}
           {mapError && <div className="map-error" role="alert"><strong>England map unavailable</strong><span>{mapError}</span><button type="button" onClick={() => { setMapError(""); setMapAttempt((value) => value + 1); }}><RotateCw size={14} /> Retry map</button></div>}
-          {ready && <div className="map-count-legend"><span className="map-legend-dot" /> Verified mapped providers · {items.length}</div>}
+          {ready && <div className="map-count-legend"><span className="map-legend-dot" /> Verified mapped providers · {mapItems.length}</div>}
         </div>
         {view === "list" && <div className="explorer-list-view">{pagedItems.map((item) => <Link key={item.id} href={"/providers/" + item.slug}>{item.name}<span>{item.town}</span></Link>)}{visibleItems.length > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}</div>}
         <p className="map-attribution-note">Map data © OpenStreetMap contributors · Map style © OpenFreeMap</p>
