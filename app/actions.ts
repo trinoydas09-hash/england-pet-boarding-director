@@ -87,3 +87,52 @@ export async function reviewProviderListing(formData: FormData) {
   revalidatePath("/search");
   redirect("/admin?updated=1");
 }
+
+
+export async function updateProviderListing(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth?message=configuration");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const listingId = clean(formData.get("listing_id"));
+  const businessName = clean(formData.get("business_name"));
+  const town = clean(formData.get("town"));
+  const county = clean(formData.get("county"));
+  const description = clean(formData.get("description"));
+  const postcodeArea = clean(formData.get("postcode_area")).toUpperCase();
+  const petTypes = formData.getAll("pet_types").filter((value): value is string =>
+    typeof value === "string" && ["Dogs", "Cats", "Other pets"].includes(value)
+  );
+  const services = formData.getAll("services").filter((value): value is string =>
+    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding"].includes(value)
+  );
+  const amenities = clean(formData.get("amenities")).split(",").map((item) => item.trim()).filter(Boolean).slice(0, 12);
+  const priceRaw = clean(formData.get("price_from"));
+  const price = priceRaw ? Number(priceRaw) : null;
+
+  if (!listingId) redirect("/dashboard?error=not-editable");
+  if (businessName.length < 2 || town.length < 1 || county.length < 1 || !petTypes.length || !services.length) {
+    redirect(`/dashboard/listings/${listingId}/edit?error=required`);
+  }
+  if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
+    redirect(`/dashboard/listings/${listingId}/edit?error=price`);
+  }
+
+  const { data, error } = await supabase.from("provider_listings").update({
+    business_name: businessName,
+    town,
+    county,
+    description,
+    postcode_area: postcodeArea,
+    pet_types: petTypes,
+    services,
+    amenities,
+    price_from: price
+  }).eq("id", listingId).eq("owner_id", user.id).eq("status", "draft").eq("is_verified", false).select("id").maybeSingle();
+
+  if (error || !data) redirect(`/dashboard/listings/${listingId}/edit?error=not-editable`);
+  revalidatePath("/dashboard");
+  revalidatePath("/admin");
+  redirect("/dashboard?updated=1");
+}
