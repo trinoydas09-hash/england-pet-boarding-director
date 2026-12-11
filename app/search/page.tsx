@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, PawPrint, Search } from "lucide-react";
+import { ArrowLeft, PawPrint } from "lucide-react";
 import DirectoryExplorer from "@/app/components/directory-explorer";
 
 type SearchParams = Promise<{
