@@ -278,3 +278,7 @@ alter table public.provider_listings
 
 -- Pin the trigger function search_path to prevent schema-shadowing attacks.
 alter function public.guard_provider_verification_fields() set search_path = pg_catalog, public;
+
+create policy "Admins can review all provider photos"
+  on public.provider_listing_photos for select to authenticated
+  using ((select auth.jwt()->'app_metadata'->>'role')='admin');
