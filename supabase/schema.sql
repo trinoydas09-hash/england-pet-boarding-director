@@ -1,6 +1,5 @@
--- PawStay initial database schema.
--- Applied to the dedicated England Supabase project.
--- Keep this file in sync with the live migrations in Supabase.
+-- PawStay database schema for the dedicated England Supabase project.
+-- This is the desired fresh-install schema; existing projects use recorded migrations.
 
 create extension if not exists pgcrypto;
 
@@ -42,13 +41,14 @@ create index provider_listings_services_idx
 
 alter table public.provider_listings enable row level security;
 
-create policy "Public and owners can view permitted listings"
+create policy "Public owners and admins can view permitted listings"
   on public.provider_listings
   for select
   to anon, authenticated
   using (
     (status = 'published' and is_verified = true)
     or ((select auth.uid()) = owner_id)
+    or (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
   );
 
 create policy "Owners can create their own draft listings"
@@ -57,12 +57,18 @@ create policy "Owners can create their own draft listings"
   to authenticated
   with check ((select auth.uid()) = owner_id);
 
-create policy "Owners can update their own listings"
+create policy "Owners and admins can update permitted listings"
   on public.provider_listings
   for update
   to authenticated
-  using ((select auth.uid()) = owner_id)
-  with check ((select auth.uid()) = owner_id);
+  using (
+    (((select auth.uid()) = owner_id) and status = 'draft' and is_verified = false)
+    or (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  )
+  with check (
+    (((select auth.uid()) = owner_id) and status = 'draft' and is_verified = false)
+    or (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  );
 
 create policy "Owners can delete their own draft listings"
   on public.provider_listings
@@ -75,41 +81,7 @@ grant insert (owner_id, slug, business_name, description, town, county, postcode
   public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency)
   on public.provider_listings to authenticated;
 grant update (slug, business_name, description, town, county, postcode_area,
-  public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency)
+  public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency,
+  status, is_verified)
   on public.provider_listings to authenticated;
 grant delete on public.provider_listings to authenticated;
-
-
--- Admin moderation uses app_metadata (never user_metadata) and a guarded RPC.
-create policy "Admins can view all provider listings"
-  on public.provider_listings
-  for select
-  to authenticated
-  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
-
-create or replace function public.admin_review_provider_listing(
-  p_listing_id uuid,
-  p_status public.listing_status,
-  p_is_verified boolean
-)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') <> 'admin' then
-    raise exception 'Not authorized';
-  end if;
-  if p_status = 'published' and p_is_verified is distinct from true then
-    raise exception 'A published listing must be verified';
-  end if;
-  update public.provider_listings
-  set status = p_status, is_verified = p_is_verified, updated_at = now()
-  where id = p_listing_id;
-  if not found then raise exception 'Listing not found'; end if;
-end;
-$$;
-
-revoke all on function public.admin_review_provider_listing(uuid, public.listing_status, boolean) from public, anon;
-grant execute on function public.admin_review_provider_listing(uuid, public.listing_status, boolean) to authenticated;
