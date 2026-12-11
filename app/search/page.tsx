@@ -7,6 +7,9 @@ type SearchParams = Promise<{
   pet?: string;
   service?: string;
   sort?: string;
+  enquiry?: string;
+  claim?: string;
+  error?: string;
 }>;
 
 export const metadata = {
@@ -55,6 +58,9 @@ export default async function SearchPage({
 
       </section>
 
+      {params.enquiry === "sent" && <p className="directory-feedback success">Your enquiry has been sent to the provider.</p>}
+      {params.error === "enquiry" && <p className="directory-feedback">We could not send your enquiry. Check the details and try again.</p>}
+      {params.claim === "failed" && <p className="directory-feedback">Your claim request could not be submitted. Please sign in and try again.</p>}
       <DirectoryExplorer initialLocation={location} initialPet={pet} initialService={service} initialSort={sort} />
       <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Verified business listings · Map-ready locations only</span></footer>
     </main>
