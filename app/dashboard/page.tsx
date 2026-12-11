@@ -45,7 +45,7 @@ export default async function DashboardPage({
         </div>
         {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
         {params.updated === "1" && <div className="dashboard-alert success">Your draft listing has been updated.</div>}
-        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
+        {params.error && <div className="dashboard-alert">{params.error === "required" ? "Please complete all required fields and choose at least one pet type and service." : params.error === "price" ? "Enter a valid non-negative price." : params.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : params.error === "photo" ? "Enter a valid http or https photo URL." : params.error === "not-editable" ? "Only your unverified draft listings can be edited." : "We could not complete that action. Please check the details and try again."}</div>}
         {error && <div className="dashboard-alert">We could not load your listings. Please refresh the page.</div>}
 
         <section className="owner-stat-grid" aria-label="Your listing summary">
