@@ -275,3 +275,6 @@ alter table public.provider_listings
   add constraint provider_services_allowed check (
     services <@ array['Kennels','Home boarding','Cattery','Small pet boarding','Pet hotel','Dog boarding','Cat boarding']::text[]
   );
+
+-- Pin the trigger function search_path to prevent schema-shadowing attacks.
+alter function public.guard_provider_verification_fields() set search_path = pg_catalog, public;
