@@ -1,11 +1,9 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
   Bone,
   CalendarDays,
   Cat,
-  Check,
   ChevronDown,
   Dog,
   Heart,
@@ -15,8 +13,7 @@ import {
   Search,
   ShieldCheck,
   Star,
-  Users,
-  WalletCards
+  Users
 } from "lucide-react";
 
 const locations = [
