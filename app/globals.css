@@ -330,3 +330,37 @@ button,input,select{font:inherit}
 .admin-approve{background:#29483c;color:#fff}
 .admin-suspend{background:#f4e9e6;color:#95685d}
 @media(max-width:600px){.admin-header-actions{gap:10px}.admin-header-actions .back-home{font-size:9px}.admin-review-top{flex-direction:column}.admin-review-actions{flex-direction:column}.admin-review-actions form,.admin-review-actions button{width:100%}.admin-review-actions button{justify-content:center}}
+
+
+/* Phase 6 — Admin control dashboard */
+.admin-wrap{max-width:1260px}
+.admin-heading{align-items:center}
+.admin-heading .dashboard-user small{display:flex;align-items:center;gap:6px;color:#66836b;font-size:9px;margin-top:3px}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 24px}
+.admin-stat-card{position:relative;background:#fff;border:1px solid #e9e9e2;padding:20px 19px;min-height:142px;display:flex;flex-direction:column;align-items:flex-start}
+.admin-stat-icon{width:35px;height:35px;display:grid;place-items:center;background:#edf1eb;color:#56745d;margin-bottom:13px}
+.admin-stat-icon.pending{background:#f4eee3;color:#a17d4e}
+.admin-stat-icon.verified{background:#e8f1e8;color:#557a5d}
+.admin-stat-icon.suspended{background:#f8eae7;color:#a66d61}
+.admin-stat-label{font-size:9px;color:#7d8980;letter-spacing:.04em}
+.admin-stat-card strong{font:500 29px 'Playfair Display',serif;color:#29483c;margin-top:4px}
+.admin-stat-card small{font-size:8px;color:#a0a79f;margin-top:3px}
+.admin-listings-section{padding:27px}
+.admin-list-title{margin-bottom:18px}
+.admin-filter-bar{display:flex;align-items:center;gap:10px;padding:14px;background:#faf9f5;border:1px solid #eeeee8;margin-bottom:17px}
+.admin-search,.admin-status-filter{height:42px;background:#fff;border:1px solid #e7e8e0;display:flex;align-items:center;gap:9px;padding:0 12px;color:#8a988d}
+.admin-search{flex:1;min-width:160px}
+.admin-search input{width:100%;border:0;outline:0;background:transparent;color:#29483c;font:10px 'DM Sans',sans-serif}
+.admin-search input::placeholder{color:#a0a79f}
+.admin-status-filter select{border:0;outline:0;background:transparent;color:#526459;font:10px 'DM Sans',sans-serif;min-width:125px}
+.admin-filter-submit{height:42px;padding:0 17px;background:#29483c;color:#fff;border:0;font-size:9px;font-weight:700;cursor:pointer}
+.admin-clear-filter{font-size:9px;color:#8c7252;padding:8px}
+.admin-listing-details{display:flex;align-items:center;flex-wrap:wrap;gap:9px 17px;border-top:1px solid #eee;padding-top:12px;margin-top:13px;color:#8e9990;font-size:9px}
+.admin-listing-details a{display:inline-flex;align-items:center;gap:4px;color:#58725f}
+.admin-review-card .provider-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.admin-review-card .provider-tags span{font-size:8px;padding:5px 8px;background:#f1f3ed;color:#718073}
+.admin-review-actions form{display:inline-flex}
+.admin-review-actions button{min-height:37px}
+.admin-page .dashboard-alert{display:flex;align-items:center;gap:8px}
+@media(max-width:900px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admin-stat-grid{gap:9px}.admin-stat-card{padding:15px;min-height:130px}.admin-stat-card strong{font-size:25px}.admin-filter-bar{align-items:stretch;flex-direction:column}.admin-search,.admin-status-filter{width:100%;height:44px}.admin-filter-submit{width:100%}.admin-clear-filter{text-align:center}.admin-listings-section{padding:18px 13px}.admin-listing-details{align-items:flex-start;flex-direction:column;gap:8px}.admin-review-card{padding:15px}}
