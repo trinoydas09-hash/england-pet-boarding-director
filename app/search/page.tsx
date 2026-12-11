@@ -10,8 +10,12 @@ type SearchParams = Promise<{
 }>;
 
 export const metadata = {
-  title: "Search pet boarding | PawStay",
-  description: "Explore pet boarding directory preview results by location, pet type and service."
+  title: "Search pet boarding",
+  description: "Explore pet boarding directory results by location, pet type and service.",
+  robots: {
+    index: false,
+    follow: true
+  }
 };
 
 export default async function SearchPage({
