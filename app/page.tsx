@@ -1,14 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
   Bone,
   CalendarDays,
-  Cat,
   ChevronDown,
   Dog,
   Heart,
-  House,
   MapPin,
   Menu,
   Search,
@@ -30,22 +29,52 @@ const locations = [
 
 const categories = [
   {
-    icon: Dog,
     title: "Dog boarding",
     copy: "Comfortable stays and caring homes for your dog.",
-    tone: "sage"
+    tone: "sage",
+    image: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=82",
+    alt: "Friendly dog relaxing in a bright, comfortable home"
   },
   {
-    icon: Cat,
     title: "Cat boarding",
     copy: "Explore welcoming places for your feline friend.",
-    tone: "peach"
+    tone: "peach",
+    image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=82",
+    alt: "Cat photographed in soft natural light"
   },
   {
-    icon: House,
     title: "Home boarding",
     copy: "A home-from-home setting while you are away.",
-    tone: "blue"
+    tone: "blue",
+    image: "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=1000&q=82",
+    alt: "Dog enjoying time outdoors with a person"
+  }
+];
+
+const featuredExamples = [
+  {
+    name: "Example Dog Boarding",
+    location: "Bristol, Bristol",
+    service: "Home boarding",
+    slug: "sample-dog-boarding-bristol",
+    image: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1100&q=82",
+    alt: "Golden retriever portrait used as illustrative demo photography"
+  },
+  {
+    name: "Example Cat Boarding",
+    location: "Manchester, Greater Manchester",
+    service: "Cattery",
+    slug: "sample-cat-boarding-manchester",
+    image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=1100&q=82",
+    alt: "Relaxed cat portrait used as illustrative demo photography"
+  },
+  {
+    name: "Example Dog Kennels",
+    location: "Leeds, West Yorkshire",
+    service: "Kennels",
+    slug: "sample-dog-kennels-leeds",
+    image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=1100&q=82",
+    alt: "Happy dog outdoors used as illustrative demo photography"
   }
 ];
 
@@ -127,36 +156,22 @@ export default function HomePage() {
           <div className="hero-note"><ShieldCheck size={15} /> Explore providers and make your own informed choice.</div>
         </div>
 
-        <div className="hero-art" aria-label="Illustration of a relaxed dog at home">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun" />
-          <div className="art-plant"><i /><i /><i /><b /></div>
-          <div className="art-frame"><div className="frame-landscape"><span /></div></div>
-          <div className="art-sofa">
-            <div className="sofa-back" />
-            <div className="sofa-seat" />
-            <div className="sofa-arm left" />
-            <div className="sofa-arm right" />
-            <div className="sofa-leg left" />
-            <div className="sofa-leg right" />
+        <div className="hero-art hero-photo">
+          <Image
+            src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1600&q=85"
+            alt="Golden retriever enjoying a calm, comfortable stay"
+            fill
+            priority
+            sizes="(max-width: 760px) 100vw, 48vw"
+            quality={85}
+            className="hero-photo-image"
+          />
+          <div className="hero-photo-shade" />
+          <div className="art-caption">
+            <span className="caption-heart"><Heart size={14} fill="currentColor" /></span>
+            <span><b>Care that feels like home</b><small>Every pet deserves a happy stay</small></span>
           </div>
-          <div className="art-dog">
-            <div className="dog-body" />
-            <div className="dog-neck" />
-            <div className="dog-head">
-              <i className="dog-ear left" /><i className="dog-ear right" />
-              <i className="dog-eye left" /><i className="dog-eye right" />
-              <i className="dog-nose" /><i className="dog-muzzle" />
-            </div>
-            <div className="dog-tail" />
-            <div className="dog-paw paw-one" /><div className="dog-paw paw-two" />
-          </div>
-          <div className="art-cushion" />
-          <div className="art-spark spark-one">✳</div>
-          <div className="art-spark spark-two">✦</div>
-          <div className="art-caption"><span className="caption-heart"><Heart size={14} fill="currentColor" /></span><span><b>Care that feels like home</b><small>Every pet deserves a happy stay</small></span></div>
-          <div className="art-ground" />
+          <span className="hero-photo-tag">A HAPPIER WAY TO FIND PET CARE</span>
         </div>
         <div className="hero-side-note">MADE FOR PET PEOPLE <span>—</span> ALL ACROSS ENGLAND</div>
       </section>
@@ -174,15 +189,67 @@ export default function HomePage() {
           <p>Whether it is a weekend away or a longer trip, start by exploring the type of stay that suits your pet.</p>
         </div>
         <div className="category-grid">
-          {categories.map((category, index) => {
-            const Icon = category.icon;
-            return (
-              <Link className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
-                <div className={`category-illustration ${category.tone}`}><Icon size={42} strokeWidth={1.35} /><span className="category-number">0{index + 1}</span></div>
-                <div className="category-info"><div><h3>{category.title}</h3><p>{category.copy}</p></div><span className="round-arrow"><ArrowUpRight size={18} /></span></div>
+          {categories.map((category, index) => (
+            <Link className="category-card" href={category.title === "Home boarding" ? "/search?service=home%20boarding" : category.title === "Dog boarding" ? "/search?pet=dogs" : "/search?pet=cats"} key={category.title}>
+              <div className={`category-illustration category-photo ${category.tone}`}>
+                <Image
+                  src={category.image}
+                  alt={category.alt}
+                  fill
+                  sizes="(max-width: 760px) 100vw, 31vw"
+                  quality={80}
+                  className="category-photo-image"
+                />
+                <span className="category-number">0{index + 1}</span>
+              </div>
+              <div className="category-info"><div><h3>{category.title}</h3><p>{category.copy}</p></div><span className="round-arrow"><ArrowUpRight size={18} /></span></div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="section featured-section" aria-labelledby="featured-heading">
+        <div className="section-heading">
+          <div><div className="eyebrow">A FIRST LOOK AT PAWSTAY</div><h2 id="featured-heading">A few places to<br /><em>get inspired.</em></h2></div>
+          <p>Preview how pet boarding providers will be presented. These are demonstration listings with illustrative photography, not real businesses.</p>
+        </div>
+        <div className="featured-grid">
+          {featuredExamples.map((example) => (
+            <article className="featured-card" key={example.slug}>
+              <Link href={`/providers/${example.slug}`} className="featured-image">
+                <Image src={example.image} alt={example.alt} fill sizes="(max-width: 760px) 100vw, 31vw" quality={80} />
+                <span className="demo-photo-label">DEMO EXAMPLE</span>
               </Link>
-            );
-          })}
+              <div className="featured-card-content">
+                <span className="featured-location"><MapPin size={13} /> {example.location}</span>
+                <h3><Link href={`/providers/${example.slug}`}>{example.name}</Link></h3>
+                <div className="featured-card-bottom"><span>{example.service}</span><Link href={`/providers/${example.slug}`} aria-label={`View ${example.name} example profile`}><ArrowUpRight size={17} /></Link></div>
+                <p className="featured-disclaimer">Illustrative photo · Fictional demo listing</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="lifestyle-section" aria-labelledby="lifestyle-heading">
+        <div className="lifestyle-copy">
+          <div className="eyebrow light">MORE THAN A PLACE TO STAY</div>
+          <h2 id="lifestyle-heading">Peace of mind<br />for <em>pet people.</em></h2>
+          <p>Finding care is personal. PawStay helps you discover options, explore provider information and make a choice that feels right for you and your companion.</p>
+          <div className="lifestyle-points">
+            <span><Heart size={16} /> Put your pet first</span>
+            <span><ShieldCheck size={16} /> Review details before you enquire</span>
+            <span><Users size={16} /> Connect directly with providers</span>
+          </div>
+        </div>
+        <div className="lifestyle-photos">
+          <div className="lifestyle-main-photo">
+            <Image src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1300&q=82" alt="Dogs enjoying a relaxed walk together outdoors" fill sizes="(max-width: 760px) 100vw, 48vw" quality={82} />
+          </div>
+          <div className="lifestyle-inset-photo">
+            <Image src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=700&q=82" alt="Calm cat in a comfortable home setting" fill sizes="(max-width: 760px) 42vw, 18vw" quality={80} />
+          </div>
+          <span className="lifestyle-photo-note">HAPPY PETS. THOUGHTFUL CARE.</span>
         </div>
       </section>
 
