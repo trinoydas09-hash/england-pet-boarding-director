@@ -19,8 +19,8 @@ export async function middleware(request: NextRequest) {
   });
 
   // Validate the access token and refresh the cookie-backed session when needed.
-  const { data: { claims }, error } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(claims && !error);
+  const { data, error } = await supabase.auth.getClaims();
+  const isAuthenticated = Boolean(data && !error);
 
   if ((request.nextUrl.pathname.startsWith("/dashboard") ||
        request.nextUrl.pathname.startsWith("/admin")) && !isAuthenticated) {
