@@ -42,3 +42,11 @@ The initial interface contains location discovery links only. It does not claim 
 ## Licensing
 
 Use original, licensed or explicitly permitted imagery and content. Do not copy competitor listings or photographs.
+
+## Phase 2 — Search and provider profile preview
+
+- Search route at `/search` with location, pet type, service and price sorting filters.
+- Provider profile route at `/providers/[slug]`.
+- Preview records live in `lib/providers.ts` and are deliberately fictional.
+- Every preview listing is visibly labelled as sample data; no business, verification, availability or booking claims are made.
+- Search and profile pages are presentation and filtering previews. Supabase-backed live listings, owner enquiries and admin verification are planned for later phases.
