@@ -81,17 +81,50 @@ export async function reviewProviderListing(formData: FormData) {
   if (!user || user.app_metadata?.role !== "admin") redirect("/");
   const listingId = clean(formData.get("listing_id"));
   const decision = clean(formData.get("decision"));
-  if (!listingId || !["publish", "suspend"].includes(decision)) redirect("/admin?error=invalid");
+  const notes = clean(formData.get("verification_notes"));
+  const confirmed = formData.get("review_confirmed") === "on";
+  if (!listingId || !["verify", "reject", "needs_review", "suspend"].includes(decision)) redirect("/admin?error=invalid");
+  if (!confirmed || notes.length < 10) redirect("/admin?error=review-evidence");
 
-  const { error } = await supabase.from("provider_listings")
-    .update({
-      status: decision === "publish" ? "published" : "suspended",
-      is_verified: decision === "publish"
-    })
-    .eq("id", listingId);
+  const { data: listing, error: listingError } = await supabase.from("provider_listings")
+    .select("id,verification_status,services,licence_number,licensing_council,licence_evidence_url")
+    .eq("id", listingId).maybeSingle();
+  if (listingError || !listing) redirect("/admin?error=review");
+
+  const licenceRequired = (listing.services ?? []).some((service: string) =>
+    ["Kennels", "Home boarding", "Cattery"].includes(service)
+  );
+  if (decision === "verify" && licenceRequired &&
+    (!listing.licence_number || !listing.licensing_council || !listing.licence_evidence_url)) {
+    redirect("/admin?error=licence-evidence");
+  }
+
+  const nextStatus = decision === "verify" ? "verified" : decision === "reject" ? "rejected" : "needs_review";
+  const listingStatus = decision === "verify" ? "published" : decision === "suspend" || decision === "reject" ? "suspended" : "draft";
+  const { error } = await supabase.from("provider_listings").update({
+    status: listingStatus,
+    is_verified: decision === "verify",
+    verification_status: nextStatus,
+    verification_reviewed_at: new Date().toISOString(),
+    verification_reviewed_by: user.id,
+    verification_notes: notes,
+    licence_checked_at: decision === "verify" && licenceRequired ? new Date().toISOString() : null,
+  }).eq("id", listingId);
   if (error) redirect("/admin?error=review");
+
+  const { error: eventError } = await supabase.from("provider_verification_events").insert({
+    listing_id: listingId,
+    actor_user_id: user.id,
+    previous_status: listing.verification_status,
+    new_status: nextStatus,
+    evidence_reference: listing.licence_evidence_url,
+    notes,
+  });
+  if (eventError) redirect("/admin?error=history");
+
   revalidatePath("/admin");
   revalidatePath("/search");
+  revalidatePath("/providers", "layout");
   redirect("/admin?updated=1");
 }
 
@@ -152,4 +185,46 @@ export async function updateProviderListing(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/admin");
   redirect("/dashboard?updated=1");
+}
+
+
+export async function submitProviderEnquiry(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/providers?error=unavailable");
+  const listingId = clean(formData.get("listing_id"));
+  const senderName = clean(formData.get("sender_name"));
+  const senderEmail = clean(formData.get("sender_email")).toLowerCase();
+  const senderPhone = clean(formData.get("sender_phone"));
+  const message = clean(formData.get("message"));
+  if (!listingId || senderName.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail) || message.length < 10) {
+    redirect("/search?error=enquiry");
+  }
+  const { error } = await supabase.from("provider_enquiries").insert({
+    listing_id: listingId, sender_name: senderName, sender_email: senderEmail,
+    sender_phone: senderPhone || null, message,
+  });
+  if (error) redirect("/search?error=enquiry");
+  redirect("/search?enquiry=sent");
+}
+
+export async function createProviderClaimRequest(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+  const listingId = clean(formData.get("listing_id"));
+  const claimantName = clean(formData.get("claimant_name"));
+  const claimantEmail = clean(formData.get("claimant_email")).toLowerCase();
+  const claimantRole = clean(formData.get("claimant_role"));
+  const message = clean(formData.get("message"));
+  const evidenceUrl = clean(formData.get("evidence_url"));
+  if (!listingId || claimantName.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(claimantEmail)) redirect("/search?claim=invalid");
+  if (evidenceUrl) { try { const parsed = new URL(evidenceUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect("/search?claim=invalid"); } catch { redirect("/search?claim=invalid"); } }
+  const { error } = await supabase.from("provider_claim_requests").insert({
+    listing_id: listingId, claimant_user_id: user.id, claimant_name: claimantName,
+    claimant_email: claimantEmail, claimant_role: claimantRole || "owner",
+    message, evidence_url: evidenceUrl || null,
+  });
+  if (error) redirect("/search?claim=failed");
+  redirect("/dashboard?claim=submitted");
 }
