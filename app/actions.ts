@@ -76,11 +76,12 @@ export async function reviewProviderListing(formData: FormData) {
   const decision = clean(formData.get("decision"));
   if (!listingId || !["publish", "suspend"].includes(decision)) redirect("/admin?error=invalid");
 
-  const { error } = await supabase.rpc("admin_review_provider_listing", {
-    p_listing_id: listingId,
-    p_status: decision === "publish" ? "published" : "suspended",
-    p_is_verified: decision === "publish"
-  });
+  const { error } = await supabase.from("provider_listings")
+    .update({
+      status: decision === "publish" ? "published" : "suspended",
+      is_verified: decision === "publish"
+    })
+    .eq("id", listingId);
   if (error) redirect("/admin?error=review");
   revalidatePath("/admin");
   revalidatePath("/search");
