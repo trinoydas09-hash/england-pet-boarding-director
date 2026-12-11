@@ -51,7 +51,7 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
           <span>{provider.sample ? "DEMO PROFILE · NOT A REAL BUSINESS" : "PAWSTAY BUSINESS PROFILE"}</span>
         </div>
         <div className="profile-heading">
-          <div><div className="provider-location"><MapPin size={14}/> {provider.town}, {provider.county}</div><h1>{provider.name}</h1><p>{provider.service} · {provider.petTypes.join(", ")}</p></div>
+          <div><div className="provider-location"><MapPin size={14}/> {provider.town}, {provider.county}</div><h1>{provider.name}</h1><p>{(provider.services?.length ? provider.services : [provider.service]).join(" · ")} · {provider.petTypes.join(", ")}</p></div>
           <div className={verified ? "sample-pill verified-pill" : "sample-pill"}>{verified ? <BadgeCheck size={15}/> : <ShieldCheck size={15}/>} {provider.sample ? "Sample profile" : verified ? "PawStay verified" : "Verification pending"}</div>
         </div>
       </section>
