@@ -1,0 +1,70 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+function clean(value: FormDataEntryValue | null) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function slugify(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+}
+
+export async function createProviderListing(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth?message=configuration");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const businessName = clean(formData.get("business_name"));
+  const town = clean(formData.get("town"));
+  const county = clean(formData.get("county"));
+  const description = clean(formData.get("description"));
+  const postcodeArea = clean(formData.get("postcode_area")).toUpperCase();
+  const petTypes = formData.getAll("pet_types").filter((value): value is string =>
+    typeof value === "string" && ["Dogs", "Cats", "Other pets"].includes(value)
+  );
+  const services = formData.getAll("services").filter((value): value is string =>
+    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding"].includes(value)
+  );
+  const amenities = clean(formData.get("amenities")).split(",").map((item) => item.trim()).filter(Boolean).slice(0, 12);
+  const priceRaw = clean(formData.get("price_from"));
+  const price = priceRaw ? Number(priceRaw) : null;
+
+  if (businessName.length < 2 || town.length < 1 || county.length < 1 || !petTypes.length || !services.length) {
+    redirect("/dashboard?error=required");
+  }
+  if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
+    redirect("/dashboard?error=price");
+  }
+
+  const baseSlug = slugify(businessName) || "pet-boarding";
+  const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
+  const { error } = await supabase.from("provider_listings").insert({
+    owner_id: user.id,
+    slug,
+    business_name: businessName,
+    town,
+    county,
+    description,
+    postcode_area: postcodeArea,
+    pet_types: petTypes,
+    services,
+    amenities,
+    price_from: price,
+    status: "draft",
+    is_verified: false
+  });
+  if (error) redirect("/dashboard?error=save");
+  revalidatePath("/dashboard");
+  redirect("/dashboard?submitted=1");
+}
+
+export async function signOutProvider() {
+  const supabase = await createSupabaseServerClient();
+  if (supabase) await supabase.auth.signOut();
+  redirect("/");
+}
