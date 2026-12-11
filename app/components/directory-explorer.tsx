@@ -2,7 +2,8 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {List,Map as MapIcon,Maximize2,Minimize2,PawPrint,Search,SlidersHorizontal} from "lucide-react";
-import maplibregl,{GeoJSONSource,Map as MapLibreMap,Popup} from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 type Listing={id:string;slug:string;name:string;town:string;county:string;petTypes:string[];services:string[];latitude:number;longitude:number;photoUrl:string|null};
 type Props={initialLocation:string;initialPet:string;initialService:string;initialSort:string};
