@@ -148,10 +148,6 @@ export function searchProviders(filters: {
   return results;
 ;
 
-export function getProvider(slug: string) {
-  return providers.find((provider) => provider.slug === slug);
-}
-
 function mapDatabaseProvider(row: Record<string, unknown>): Provider {
   const services = Array.isArray(row.services) ? row.services : [];
   return {
