@@ -198,7 +198,7 @@ export default function HomePage() {
       </section>
 
       <footer className="footer">
-        <div className="footer-top"><Link className="brand footer-brand" href="/"><span className="brand-mark"><Heart size={18} fill="currentColor" /></span><span>pawstay<span className="brand-period">.</span></span></a><p>A more thoughtful way to discover pet boarding across England.</p><a className="back-top" href="#">Back to top ↑</a></div>
+        <div className="footer-top"><Link className="brand footer-brand" href="/"><span className="brand-mark"><Heart size={18} fill="currentColor" /></span><span>pawstay<span className="brand-period">.</span></span></Link><p>A more thoughtful way to discover pet boarding across England.</p><a className="back-top" href="#">Back to top ↑</a></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} PawStay. All rights reserved.</span><span>Built with pets in mind <Heart size={13} fill="currentColor" /></span><span className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></span></div>
       </footer>
     </main>
