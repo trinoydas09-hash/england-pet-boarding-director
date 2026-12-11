@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Filter, MapPin, PawPrint, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, MapPin, PawPrint, Search, SlidersHorizontal } from "lucide-react";
 import { searchProviders } from "@/lib/providers";
 
 type SearchParams = Promise<{
@@ -53,9 +53,10 @@ export default async function SearchPage({
             <input type="hidden" name="pet" value={pet} />
             <input type="hidden" name="service" value={service} />
             <SlidersHorizontal size={15} /><label htmlFor="sort">Sort by</label>
-            <select id="sort" name="sort" defaultValue={sort} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+            <select id="sort" name="sort" defaultValue={sort}>
               <option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
             </select>
+            <button className="sort-apply" type="submit">Apply</button>
           </form>
         </div>
 
