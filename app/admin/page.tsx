@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (user.app_metadata?.role !== "admin") redirect("/");
 
   const { data, error } = await supabase.from("provider_listings")
-    .select("id,business_name,town,county,postcode_area,description,pet_types,services,status,is_verified,created_at,contact_email,website_url,price_from,latitude,longitude,photo_url")
+    .select("id,business_name,town,county,postcode_area,description,pet_types,services,status,is_verified,created_at,contact_email,website_url,price_from,latitude,longitude,photo_url,phone,full_postcode,licence_number,licensing_council,licence_evidence_url,verification_status,verification_reviewed_at,verification_notes")
     .order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
   const { data: claimData } = await supabase.from("provider_claim_requests").select("id,listing_id,claimant_name,claimant_email,claimant_role,message,evidence_url,status,created_at,provider_listings(business_name,town,county)").order("created_at", { ascending: false });
