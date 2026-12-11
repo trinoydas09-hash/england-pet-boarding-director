@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, PawPrint, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, PawPrint, ShieldCheck } from "lucide-react";
 
 export const metadata = {
   title: "For pet boarding businesses | PawStay",
