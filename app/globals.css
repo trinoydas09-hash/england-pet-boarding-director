@@ -315,3 +315,18 @@ button,input,select{font:inherit}
 .for-businesses-steps h2{font:500 22px 'Playfair Display',serif;color:#29483c;margin:13px 0 8px}
 .for-businesses-steps p{font-size:10px;line-height:1.8;color:#849087;margin:0}
 @media(max-width:700px){.for-businesses-hero{padding:65px 6% 50px}.for-businesses-points{align-items:flex-start;flex-direction:column;gap:14px;margin-top:30px}.for-businesses-steps{grid-template-columns:1fr;margin:0 5% 50px}.for-businesses-steps article{padding:22px}}
+
+
+/* Admin listing moderation */
+.admin-header-actions{display:flex;align-items:center;gap:18px}
+.admin-review-list{display:flex;flex-direction:column;gap:14px}
+.admin-review-card{border:1px solid #e9e9e2;padding:20px;background:#fff}
+.admin-review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.admin-review-top h3{font:500 21px 'Playfair Display',serif;color:#29483c;margin:7px 0}
+.admin-review-card>p{font-size:10px;line-height:1.8;color:#7e8981;margin:8px 0}
+.admin-review-meta{display:flex;flex-wrap:wrap;gap:18px;color:#929b93;font-size:9px;border-top:1px solid #eee;padding-top:12px}
+.admin-review-actions{display:flex;gap:10px;margin-top:16px}
+.admin-approve,.admin-suspend{display:flex;align-items:center;gap:7px;border:0;padding:11px 14px;font-size:9px;font-weight:700;cursor:pointer}
+.admin-approve{background:#29483c;color:#fff}
+.admin-suspend{background:#f4e9e6;color:#95685d}
+@media(max-width:600px){.admin-header-actions{gap:10px}.admin-header-actions .back-home{font-size:9px}.admin-review-top{flex-direction:column}.admin-review-actions{flex-direction:column}.admin-review-actions form,.admin-review-actions button{width:100%}.admin-review-actions button{justify-content:center}}
