@@ -1,0 +1,44 @@
+# PawStay — England Pet Boarding Directory
+
+A premium, responsive directory experience for discovering pet boarding services across England.
+
+## Current foundation
+
+- Next.js App Router with TypeScript
+- React
+- Responsive custom CSS design system
+- Initial homepage and discovery entry points
+- Search form UI (search results route is a later phase)
+- No provider listings are represented as verified or currently available
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Environment
+
+Supabase has not yet been connected. When integration is implemented, add environment variables locally and in the deployment provider. Never commit secrets or expose a service-role key in browser code.
+
+Expected public variables will be documented when the Supabase client is added.
+
+## Planned phases
+
+1. Homepage and brand foundation
+2. Search results, filters and provider detail pages
+3. Supabase schema, authentication and row-level security
+4. Provider onboarding and owner dashboard
+5. Admin moderation and listing verification
+6. SEO, accessibility, performance and deployment
+
+## Data integrity
+
+The initial interface contains location discovery links only. It does not claim that any pet boarding provider is verified, endorsed, available or listed. Real provider data must be sourced and reviewed before publication.
+
+## Licensing
+
+Use original, licensed or explicitly permitted imagery and content. Do not copy competitor listings or photographs.
