@@ -20,7 +20,7 @@ type Listing = {
   created_at: string;
   contact_email: string | null;
   website_url: string | null;
-  price_from: number | null;
+  price_from: number | null;\n  latitude: number | null;\n  longitude: number | null;\n  photo_url: string | null;
 };
 
 type AdminParams = { q?: string; status?: string; updated?: string; error?: string };
@@ -34,7 +34,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (user.app_metadata?.role !== "admin") redirect("/");
 
   const { data, error } = await supabase.from("provider_listings")
-    .select("id,business_name,town,county,postcode_area,description,pet_types,services,status,is_verified,created_at,contact_email,website_url,price_from")
+    .select("id,business_name,town,county,postcode_area,description,pet_types,services,status,is_verified,created_at,contact_email,website_url,price_from,latitude,longitude,photo_url")
     .order("created_at", { ascending: false });
   const listings = (data ?? []) as Listing[];
   const counts = {
@@ -94,7 +94,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {listing.contact_email && <a href={`mailto:${listing.contact_email}`}>{listing.contact_email}</a>}
                 {listing.website_url && <a href={listing.website_url} target="_blank" rel="noreferrer">Website <ExternalLink size={11}/></a>}
                 {listing.price_from !== null && <span>From £{Number(listing.price_from).toFixed(2)} / day</span>}
-                <span>{listing.is_verified ? "Verified" : "Not verified"}</span>
+                <span>{listing.is_verified ? "Verified" : "Not verified"}</span>\n                <span>{listing.latitude !== null && listing.longitude !== null ? `Map coordinates: ${listing.latitude.toFixed(5)}, ${listing.longitude.toFixed(5)}` : "No map coordinates"}</span>\n                {listing.photo_url && <a href={listing.photo_url} target="_blank" rel="noreferrer">Business photo <ExternalLink size={11}/></a>}
               </div>
               <div className="admin-review-actions">
                 {listing.status !== "published" && <form action={reviewProviderListing}><input type="hidden" name="listing_id" value={listing.id}/><input type="hidden" name="decision" value="publish"/><button type="submit" className="admin-approve"><CheckCircle2 size={15}/> Verify & publish</button></form>}
