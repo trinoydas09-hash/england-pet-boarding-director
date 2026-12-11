@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Check, Heart, MapPin, PawPrint, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Heart, MapPin, PawPrint, ShieldCheck } from "lucide-react";
 import { getProvider, providers } from "@/lib/providers";
 
 export function generateStaticParams() {
