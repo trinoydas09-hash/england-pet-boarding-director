@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, MapPin, PawPrint, Search, SlidersHorizontal } from "lucide-react";
-import { getDirectoryProviders } from "@/lib/providers";
+import DirectoryExplorer from "@/app/components/directory-explorer";
 
 type SearchParams = Promise<{
   location?: string;
@@ -40,7 +40,6 @@ export default async function SearchPage({
   const pet = params.pet?.toLowerCase() ?? "all";
   const service = params.service ?? "all";
   const sort = params.sort ?? "recommended";
-  const results = await getDirectoryProviders({ location, pet, service, sort });
 
   return (
     <main className="directory-page">
@@ -61,42 +60,7 @@ export default async function SearchPage({
         </form>
       </section>
 
-      <section className="results-section">
-        <div className="results-heading">
-          <div><span className="eyebrow">PAWSTAY DIRECTORY</span><h2>{results.length} preview {results.length === 1 ? "result" : "results"}</h2><p>{location ? `Showing matches for “${location}”` : "Explore sample listings across England."}</p></div>
-          <form action="/search" className="sort-form">
-            <input type="hidden" name="location" value={location} />
-            <input type="hidden" name="pet" value={pet} />
-            <input type="hidden" name="service" value={service} />
-            <SlidersHorizontal size={15} /><label htmlFor="sort">Sort by</label>
-            <select id="sort" name="sort" defaultValue={sort}>
-              <option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
-            </select>
-            <button className="sort-apply" type="submit">Apply</button>
-          </form>
-        </div>
-
-        <div className="preview-notice"><span>PREVIEW DATA</span> Only administrator-approved providers appear here when Supabase is connected. If you are seeing sample listings, the database is not configured yet.</div>
-
-        {results.length ? (
-          <div className="provider-grid">
-            {results.map((provider) => (
-              <article className="provider-card" key={provider.slug}>
-                <div className="provider-visual"><div className="provider-visual-mark"><PawPrint size={34} /></div><span>{provider.sample ? "EXAMPLE LISTING" : "VERIFIED DIRECTORY LISTING"}</span></div>
-                <div className="provider-card-body">
-                  <div className="provider-location"><MapPin size={13} /> {provider.town}, {provider.county}</div>
-                  <h3>{provider.name}</h3>
-                  <p>{provider.description}</p>
-                  <div className="provider-tags">{provider.petTypes.map((type) => <span key={type}>{type}</span>)}<span>{provider.service}</span></div>
-                  <div className="provider-card-footer"><span><small>{provider.sample ? "Example price from" : "Price from"}</small><b>£{provider.priceFrom}<small> / night</small></b></span><Link href={`/providers/${provider.slug}`}>View profile <ArrowUpRight size={15} /></Link></div>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-results"><div><Search size={25} /></div><h3>No matching preview listings</h3><p>Try a broader location or remove one of the filters.</p><Link href="/search">Clear all filters <ArrowUpRight size={15} /></Link></div>
-        )}
-      </section>
+      <DirectoryExplorer initialLocation={location} initialPet={pet} initialService={service} initialSort={sort} />
       <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Directory preview · Sample data only</span></footer>
     </main>
   );
