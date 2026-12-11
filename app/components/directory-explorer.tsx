@@ -10,7 +10,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre GL JS v6 requires an explicit worker URL when bundled by Next.js.
 maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
 
-type Listing = { id: string; slug: string; name: string; town: string; county: string; petTypes: string[]; services: string[]; latitude: number; longitude: number; photoUrl: string | null };
+type Listing = { id: string; slug: string; name: string; town: string; county: string; postcodeArea: string | null; fullPostcode: string | null; petTypes: string[]; services: string[]; amenities: string[]; priceFrom: number | null; latitude: number; longitude: number; photoUrl: string | null; verificationStatus: string };
 type Props = { initialLocation: string; initialPet: string; initialService: string; initialSort: string };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -25,6 +25,12 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   const [location, setLocation] = useState(initialLocation);
   const [pet, setPet] = useState(initialPet || "all");
   const [service, setService] = useState(initialService || "all");
+  const [facility, setFacility] = useState("");
+  const [licence, setLicence] = useState("all");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
   const [sort, setSort] = useState(initialSort || "recommended");
   const [view, setView] = useState<"map" | "list">("map");
   const [full, setFull] = useState(false);
@@ -43,7 +49,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ location, pet, service });
+      const params = new URLSearchParams({ location, pet, service, facility, licence, minPrice, maxPrice });
       const response = await fetch("/api/map-listings?" + params, { cache: "no-store" });
       if (!response.ok) throw new Error("Unable to load verified listings. Please try again.");
       const data = await response.json();
@@ -54,7 +60,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     } finally {
       setLoading(false);
     }
-  }, [location, pet, service]);
+  }, [location, pet, service, facility, licence, minPrice, maxPrice]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -212,13 +218,16 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
   }, [view, full, ready]);
 
   const visibleItems = useMemo(
-    () => items.filter((item) => visible.includes(item.id)).sort((a, b) => sort === "town" ? a.town.localeCompare(b.town) : a.name.localeCompare(b.name)),
+    () => items.filter((item) => visible.includes(item.id)).sort((a, b) => sort === "town" ? a.town.localeCompare(b.town) : sort === "price-low" ? (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity) : sort === "price-high" ? (b.priceFrom ?? -Infinity) - (a.priceFrom ?? -Infinity) : a.name.localeCompare(b.name)),
     [items, visible, sort],
   );
+  const pageCount = Math.max(1, Math.ceil(visibleItems.length / pageSize));
+  const pagedItems = visibleItems.slice((page - 1) * pageSize, page * pageSize);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    const params = new URLSearchParams({ location, pet, service, sort });
+    setPage(1);
+    const params = new URLSearchParams({ location, pet, service, sort, facility, licence, minPrice, maxPrice });
     window.history.replaceState(null, "", "/search?" + params);
     void load();
   }
@@ -233,13 +242,20 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
             <label>PET TYPE<select value={pet} onChange={(event) => setPet(event.target.value)}><option value="all">All pets</option><option value="dogs">Dogs</option><option value="cats">Cats</option><option value="other pets">Other pets</option></select></label>
             <label>BOARDING TYPE<select value={service} onChange={(event) => setService(event.target.value)}><option value="all">All services</option><option value="kennels">Kennels</option><option value="home boarding">Home boarding</option><option value="cattery">Cattery</option><option value="small pet boarding">Small pet boarding</option></select></label>
           </div>
+          <label>FACILITIES<input value={facility} onChange={(event) => setFacility(event.target.value)} placeholder="e.g. Secure garden"/></label>
+          <div className="explorer-filter-row">
+            <label>MIN PRICE (£)<input type="number" min="0" step="0.01" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="Any"/></label>
+            <label>MAX PRICE (£)<input type="number" min="0" step="0.01" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} placeholder="Any"/></label>
+          </div>
+          <label>LICENCE INFORMATION<select value={licence} onChange={(event) => setLicence(event.target.value)}><option value="all">All verified providers</option><option value="details">Licence details supplied</option><option value="reviewed">Licence information reviewed</option></select></label>
           <button className="explorer-search-button"><Search size={16} /> Update search</button>
         </form>
-        <div className="explorer-results-heading"><div><span className="eyebrow">CURRENT MAP AREA</span><h3>{loading ? "Loading…" : visibleItems.length + " places in view"}</h3></div><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort results"><option value="recommended">Name</option><option value="town">Town</option></select></div>
+        <div className="explorer-results-heading"><div><span className="eyebrow">CURRENT MAP AREA</span><h3>{loading ? "Loading…" : visibleItems.length + " places in view"}</h3></div><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort results"><option value="recommended">Name</option><option value="town">Town</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
         <div className="explorer-results-list">
           {error && <p className="explorer-empty">{error}</p>}
           {!loading && !error && !visibleItems.length && <div className="explorer-empty"><PawPrint size={24} /><strong>No verified providers in this map area yet.</strong><span>Only approved businesses with saved coordinates appear here. No demo businesses or placeholder coordinates are shown.</span></div>}
-          {visibleItems.map((item) => <article className="explorer-listing" key={item.id}>{item.photoUrl ? <img src={item.photoUrl} alt="" loading="lazy" /> : <div className="explorer-listing-placeholder"><PawPrint size={20} /></div>}<div><span>{item.town}, {item.county}</span><strong>{item.name}</strong><small>{item.services.join(" · ")}</small><Link href={"/providers/" + item.slug}>View details</Link></div></article>)}
+          {pagedItems.map((item) => <article className="explorer-listing" key={item.id}>{item.photoUrl ? <img src={item.photoUrl} alt="" loading="lazy" /> : <div className="explorer-listing-placeholder"><PawPrint size={20} /></div>}<div><span>{item.town}, {item.county}</span><strong>{item.name}</strong><small>{item.services.join(" · ")}{item.priceFrom !== null ? " · From £" + Number(item.priceFrom).toFixed(2) : ""}</small><Link href={"/providers/" + item.slug}>View details</Link></div></article>)}
+          {visibleItems.length > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}
         </div>
       </aside>
       <div className="explorer-map-column">
@@ -253,7 +269,7 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
           {mapError && <div className="map-error" role="alert"><strong>England map unavailable</strong><span>{mapError}</span><button type="button" onClick={() => { setMapError(""); setMapAttempt((value) => value + 1); }}><RotateCw size={14} /> Retry map</button></div>}
           {ready && <div className="map-count-legend"><span className="map-legend-dot" /> Verified mapped providers · {items.length}</div>}
         </div>
-        {view === "list" && <div className="explorer-list-view">{visibleItems.map((item) => <Link key={item.id} href={"/providers/" + item.slug}>{item.name}<span>{item.town}</span></Link>)}</div>}
+        {view === "list" && <div className="explorer-list-view">{pagedItems.map((item) => <Link key={item.id} href={"/providers/" + item.slug}>{item.name}<span>{item.town}</span></Link>)}{visibleItems.length > pageSize && <div className="explorer-pagination"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button><span>Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</button></div>}</div>}
         <p className="map-attribution-note">Map data © OpenStreetMap contributors · Map style © OpenFreeMap</p>
       </div>
       <div className="mobile-map-toggle"><button type="button" onClick={() => setView((value) => value === "map" ? "list" : "map")}>{view === "map" ? <List size={16} /> : <MapIcon size={16} />} {view === "map" ? "Show results" : "Show map"}</button></div>
