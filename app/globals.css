@@ -299,3 +299,19 @@ button,input,select{font:inherit}
 .listing-form-foot button{display:flex;align-items:center;gap:8px;border:0;background:#29483c;color:#fff;padding:14px 18px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
 .dashboard-footnote{font-size:9px;line-height:1.7;color:#9aa198;text-align:center;max-width:700px;margin:25px auto 0}
 @media(max-width:760px){.auth-shell{grid-template-columns:1fr;padding:30px 5%;gap:20px}.auth-story{min-height:330px;padding:35px 8%}.auth-story h1{font-size:49px}.auth-card{padding:27px 22px}.dashboard-wrap{padding:38px 5% 60px}.dashboard-heading{align-items:flex-start;flex-direction:column}.dashboard-user{max-width:none;width:100%}.dashboard-section{padding:20px 16px}.listing-form-row{grid-template-columns:1fr}.listing-form-foot{align-items:stretch;flex-direction:column}.listing-form-foot button{justify-content:center}.dashboard-listing{flex-wrap:wrap}.dashboard-listing-copy{flex-basis:calc(100% - 60px)}.listing-status{margin-left:57px}.listing-view{margin-left:auto}}
+
+
+.for-businesses-hero{max-width:1040px;margin:0 auto;padding:100px 28px 80px;text-align:center}
+.for-businesses-hero h1{font:500 clamp(42px,6vw,68px)/1.05 'Playfair Display',serif;letter-spacing:-1.8px;color:#29483c;margin:20px 0}
+.for-businesses-hero h1 em{color:#a77e50}
+.for-businesses-hero>p{font-size:12px;line-height:1.9;color:#849087;max-width:620px;margin:0 auto 25px}
+.for-businesses-cta{display:inline-flex;align-items:center;gap:12px;background:#29483c;color:#fff;padding:15px 22px;font-size:11px;font-weight:700}
+.for-businesses-points{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:45px}
+.for-businesses-points span{display:flex;align-items:center;gap:8px;color:#718076;font-size:10px}
+.for-businesses-points svg{color:#a88b66}
+.for-businesses-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e8e8e0;border:1px solid #e8e8e0;margin:0 auto 80px;max-width:1040px}
+.for-businesses-steps article{background:#fff;padding:28px}
+.for-businesses-steps article>b{font-size:10px;color:#a88b66;letter-spacing:.1em}
+.for-businesses-steps h2{font:500 22px 'Playfair Display',serif;color:#29483c;margin:13px 0 8px}
+.for-businesses-steps p{font-size:10px;line-height:1.8;color:#849087;margin:0}
+@media(max-width:700px){.for-businesses-hero{padding:65px 6% 50px}.for-businesses-points{align-items:flex-start;flex-direction:column;gap:14px;margin-top:30px}.for-businesses-steps{grid-template-columns:1fr;margin:0 5% 50px}.for-businesses-steps article{padding:22px}}
