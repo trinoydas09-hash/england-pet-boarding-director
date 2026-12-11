@@ -49,7 +49,7 @@ export default function DirectoryExplorer({initialLocation,initialPet,initialSer
  const visibleItems=useMemo(()=>items.filter(x=>visible.includes(x.id)).sort((a,b)=>sort==="town"?a.town.localeCompare(b.town):a.name.localeCompare(b.name)),[items,visible,sort]);
  function submit(e:React.FormEvent){e.preventDefault();const p=new URLSearchParams({location,pet,service,sort});window.history.replaceState(null,"","/search?"+p);void load();}
  return <section className={"directory-explorer "+(full?"map-fullscreen":"")}>
- <aside className="explorer-sidebar"><form className="explorer-filters" onSubmit={submit}>
+ <aside className={"explorer-sidebar "+(view==="map"?"mobile-sheet":"")}><form className="explorer-filters" onSubmit={submit}>
  <div className="explorer-filter-heading"><div><span className="eyebrow">PAWSTAY DIRECTORY</span><h2>Find a happy stay</h2></div><SlidersHorizontal size={18}/></div>
  <label>LOCATION<input value={location} onChange={e=>setLocation(e.target.value)} placeholder="Town, city or postcode"/></label>
  <div className="explorer-filter-row"><label>PET TYPE<select value={pet} onChange={e=>setPet(e.target.value)}><option value="all">All pets</option><option value="dogs">Dogs</option><option value="cats">Cats</option><option value="other pets">Other pets</option></select></label>
