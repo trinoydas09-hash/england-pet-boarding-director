@@ -1,6 +1,6 @@
 -- PawStay initial database schema.
--- Apply only to a dedicated PawStay Supabase project after reviewing this file.
--- This script is intentionally not auto-applied by the repository.
+-- Applied to the dedicated England Supabase project.
+-- Keep this file in sync with the live migrations in Supabase.
 
 create extension if not exists pgcrypto;
 
@@ -42,19 +42,14 @@ create index provider_listings_services_idx
 
 alter table public.provider_listings enable row level security;
 
--- Public directory access is restricted to listings approved by an administrator.
-create policy "Public can view verified published listings"
+create policy "Public and owners can view permitted listings"
   on public.provider_listings
   for select
   to anon, authenticated
-  using (status = 'published' and is_verified = true);
-
--- Owners can also see their own drafts and submitted listings.
-create policy "Owners can view their own listings"
-  on public.provider_listings
-  for select
-  to authenticated
-  using ((select auth.uid()) = owner_id);
+  using (
+    (status = 'published' and is_verified = true)
+    or ((select auth.uid()) = owner_id)
+  );
 
 create policy "Owners can create their own draft listings"
   on public.provider_listings
@@ -75,12 +70,10 @@ create policy "Owners can delete their own draft listings"
   to authenticated
   using ((select auth.uid()) = owner_id and status = 'draft');
 
--- Explicit API grants: new Supabase projects no longer expose new tables automatically.
 grant select on public.provider_listings to anon, authenticated;
 grant insert (owner_id, slug, business_name, description, town, county, postcode_area,
   public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency)
   on public.provider_listings to authenticated;
--- Moderation fields (status/is_verified), owner_id, and timestamps cannot be changed by owners.
 grant update (slug, business_name, description, town, county, postcode_area,
   public_address, website_url, contact_email, pet_types, services, amenities, price_from, currency)
   on public.provider_listings to authenticated;
