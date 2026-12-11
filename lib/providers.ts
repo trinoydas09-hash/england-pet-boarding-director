@@ -146,7 +146,7 @@ export function searchProviders(filters: {
   }
 
   return results;
-;
+}
 
 function mapDatabaseProvider(row: Record<string, unknown>): Provider {
   const services = Array.isArray(row.services) ? row.services : [];
