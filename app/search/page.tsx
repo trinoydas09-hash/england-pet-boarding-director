@@ -56,7 +56,7 @@ export default async function SearchPage({
       </section>
 
       <DirectoryExplorer initialLocation={location} initialPet={pet} initialService={service} initialSort={sort} />
-      <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Directory preview · Sample data only</span></footer>
+      <footer className="directory-footer"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={17} /></span><span>pawstay<span className="brand-period">.</span></span></Link><span>Verified business listings · Map-ready locations only</span></footer>
     </main>
   );
 }
