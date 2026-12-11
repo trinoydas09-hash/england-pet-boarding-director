@@ -20,7 +20,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: provider && !provider.sample
+    alternates: provider
       ? { canonical: `/providers/${encodeURIComponent(provider.slug)}` }
       : undefined,
     robots: {
