@@ -8,8 +8,8 @@ type Listing={id:string;slug:string;name:string;town:string;county:string;petTyp
 type Props={initialLocation:string;initialPet:string;initialService:string;initialSort:string};
 
 export default function DirectoryExplorer({initialLocation,initialPet,initialService,initialSort}:Props){
- const node=useRef<HTMLDivElement>(null),mapRef=useRef<MapLibreMap|null>(null),popup=useRef<Popup|null>(null);
- const [items,setItems]=useState<Listing[]>([]),[visible,setVisible]=useState<string[]>([]);
+ const node=useRef<HTMLDivElement>(null),mapRef=useRef<MapLibreMap|null>(null),popup=useRef<Popup|null>(null),itemsRef=useRef<Listing[]>([]);
+ const [items,setItems]=useState<Listing[]>([]),[visible,setVisible]=useState<string[]>([]);\n itemsRef.current=items;
  const [location,setLocation]=useState(initialLocation),[pet,setPet]=useState(initialPet||"all"),[service,setService]=useState(initialService||"all");
  const [sort,setSort]=useState(initialSort||"recommended"),[view,setView]=useState<"map"|"list">("map"),[full,setFull]=useState(false),[ready,setReady]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const refresh=useCallback((m:MapLibreMap,data:Listing[])=>{const b=m.getBounds();setVisible(data.filter(x=>b.contains([x.longitude,x.latitude])).map(x=>x.id));},[]);
@@ -26,7 +26,7 @@ export default function DirectoryExplorer({initialLocation,initialPet,initialSer
    m.addLayer({id:"single-points",type:"circle",source:"providers",filter:["!",["has","point_count"]],paint:{"circle-color":"#702d3b","circle-radius":9,"circle-stroke-width":3,"circle-stroke-color":"#fffaf4"}});
    m.on("click","clusters",e=>{const f=m.queryRenderedFeatures(e.point,{layers:["clusters"]})[0],id=f?.properties?.cluster_id;if(id!==undefined)(m.getSource("providers") as GeoJSONSource).getClusterExpansionZoom(Number(id),(err,z)=>{if(!err&&z!==undefined)m.easeTo({center:(f.geometry as GeoJSON.Point).coordinates as [number,number],zoom:z});});});
    m.on("click","single-points",e=>{
-    const f=m.queryRenderedFeatures(e.point,{layers:["single-points"]})[0],item=items.find(x=>x.id===f?.properties?.id);if(!item)return;
+    const f=m.queryRenderedFeatures(e.point,{layers:["single-points"]})[0],item=itemsRef.current.find(x=>x.id===f?.properties?.id);if(!item)return;
     const el=document.createElement("div");el.className="pawstay-map-popup";
     if(item.photoUrl){const img=document.createElement("img");img.src=item.photoUrl;img.alt=item.name;img.loading="lazy";el.appendChild(img);}else{const blank=document.createElement("div");blank.className="map-popup-no-photo";blank.textContent="Business photo not supplied";el.appendChild(blank);}
     const title=document.createElement("strong");title.textContent=item.name;el.appendChild(title);
@@ -36,7 +36,7 @@ export default function DirectoryExplorer({initialLocation,initialPet,initialSer
     popup.current?.remove();popup.current=new maplibregl.Popup({closeButton:true,offset:14,maxWidth:"270px"}).setLngLat((f.geometry as GeoJSON.Point).coordinates as [number,number]).setDOMContent(el).addTo(m);
    });
    ["clusters","single-points"].forEach(layer=>{m.on("mouseenter",layer,()=>m.getCanvas().style.cursor="pointer");m.on("mouseleave",layer,()=>m.getCanvas().style.cursor="");});
-   m.on("moveend",()=>refresh(m,items));setReady(true);
+   m.on("moveend",()=>refresh(m,itemsRef.current));setReady(true);
   });
   return()=>{popup.current?.remove();m.remove();mapRef.current=null;};
  // map created once; GeoJSON updates in the next effect
