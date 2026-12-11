@@ -7,6 +7,9 @@ import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+// MapLibre GL JS v6 requires an explicit worker URL when bundled by Next.js.
+maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
+
 type Listing = { id: string; slug: string; name: string; town: string; county: string; petTypes: string[]; services: string[]; latitude: number; longitude: number; photoUrl: string | null };
 type Props = { initialLocation: string; initialPet: string; initialService: string; initialSort: string };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
