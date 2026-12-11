@@ -23,8 +23,11 @@ A premium, England-wide pet boarding discovery platform built with Next.js, Reac
 
 The database schema is in `supabase/schema.sql` and has been applied to the dedicated England Supabase project. Public users can read only listings with `status = 'published'` and `is_verified = true`. Owners can manage their own listings under RLS, while verification and publication are reserved for trusted moderation workflows.
 
+## Deployment
+The GitHub repository is linked to Vercel. Production project: `england-pet-boarding-directory`.
+
 ## Provider accounts and submissions
-Providers can create an account at `/auth`, confirm their email, and use `/dashboard` to submit a listing. Submissions are saved as private drafts. The public directory shows only records approved as both `published` and `is_verified`; provider accounts cannot set those moderation fields.
+Providers can create an account at `/auth`, confirm their email, and use `/dashboard` to submit a listing. In Supabase Authentication → URL Configuration, add `https://england-pet-boarding-directory.vercel.app/auth/callback` to the allowed redirect URLs (and `http://localhost:3000/auth/callback` for local development). Submissions are saved as private drafts. The public directory shows only records approved as both `published` and `is_verified`; provider accounts cannot set those moderation fields.
 
 ## Preview data
 The six sample listings in `lib/providers.ts` are fictional UI examples. They are used only as a fallback until approved real provider listings exist in the database. Do not present sample listings as real businesses.
