@@ -616,3 +616,6 @@ button,input,select{font:inherit}
 .admin-verification-form .admin-confirm-review{display:flex;align-items:center;gap:8px;flex-direction:row}
 .admin-verification-form .admin-confirm-review input{width:15px;height:15px}
 @media(max-width:680px){.profile-photo-grid{grid-template-columns:1fr}.profile-enquiry-form input,.profile-enquiry-form textarea{font-size:16px}}
+
+.directory-feedback{max-width:1400px;margin:0 auto 14px;padding:12px 18px;background:#f7eee9;border:1px solid #eadbd4;color:#865c59;font-size:11px}
+.directory-feedback.success{background:#edf3e9;border-color:#dce8d9;color:#4e7053}
