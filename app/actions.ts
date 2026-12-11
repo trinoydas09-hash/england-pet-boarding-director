@@ -27,6 +27,16 @@ export async function createProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
+  const address = clean(formData.get("public_address"));
+  const phone = clean(formData.get("phone"));
+  const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
+  const websiteUrl = clean(formData.get("website_url"));
+  const contactEmail = clean(formData.get("contact_email")).toLowerCase();
+  const licenceNumber = clean(formData.get("licence_number"));
+  const licensingCouncil = clean(formData.get("licensing_council"));
+  const licenceEvidenceUrl = clean(formData.get("licence_evidence_url"));
+  const facebookUrl = clean(formData.get("facebook_url"));
+  const instagramUrl = clean(formData.get("instagram_url"));
   const latitude = latitudeRaw ? Number(latitudeRaw) : null;
   const longitude = longitudeRaw ? Number(longitudeRaw) : null;
   const petTypes = formData.getAll("pet_types").filter((value): value is string =>
@@ -43,7 +53,10 @@ export async function createProviderListing(formData: FormData) {
     redirect("/dashboard?error=required");
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect("/dashboard?error=coordinates");
-  if (photoUrl) { try { const parsed = new URL(photoUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect("/dashboard?error=photo"); } catch { redirect("/dashboard?error=photo"); } }
+  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl]) {
+    if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect("/dashboard?error=url"); } }
+  }
+  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect("/dashboard?error=email");
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect("/dashboard?error=price");
   }
@@ -51,17 +64,14 @@ export async function createProviderListing(formData: FormData) {
   const baseSlug = slugify(businessName) || "pet-boarding";
   const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
   const { error } = await supabase.from("provider_listings").insert({
-    owner_id: user.id,
-    slug,
-    business_name: businessName,
-    town,
-    county,
-    description,
-    postcode_area: postcodeArea,
-    pet_types: petTypes,
-    services,
-    amenities,
-    price_from: price,
+    owner_id: user.id, slug, business_name: businessName, town, county, description,
+    postcode_area: postcodeArea, public_address: address || null, full_postcode: fullPostcode || null,
+    phone: phone || null, contact_email: contactEmail || null, website_url: websiteUrl || null,
+    licence_number: licenceNumber || null, licensing_council: licensingCouncil || null,
+    licence_evidence_url: licenceEvidenceUrl || null,
+    social_links: Object.fromEntries([["Facebook", facebookUrl], ["Instagram", instagramUrl]].filter((entry) => entry[1])),
+    latitude, longitude, photo_url: photoUrl || null,
+    pet_types: petTypes, services, amenities, price_from: price,
   });
   if (error) redirect("/dashboard?error=save");
   revalidatePath("/dashboard");
@@ -144,6 +154,16 @@ export async function updateProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
+  const address = clean(formData.get("public_address"));
+  const phone = clean(formData.get("phone"));
+  const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
+  const websiteUrl = clean(formData.get("website_url"));
+  const contactEmail = clean(formData.get("contact_email")).toLowerCase();
+  const licenceNumber = clean(formData.get("licence_number"));
+  const licensingCouncil = clean(formData.get("licensing_council"));
+  const licenceEvidenceUrl = clean(formData.get("licence_evidence_url"));
+  const facebookUrl = clean(formData.get("facebook_url"));
+  const instagramUrl = clean(formData.get("instagram_url"));
   const latitude = latitudeRaw ? Number(latitudeRaw) : null;
   const longitude = longitudeRaw ? Number(longitudeRaw) : null;
   const petTypes = formData.getAll("pet_types").filter((value): value is string =>
@@ -161,7 +181,10 @@ export async function updateProviderListing(formData: FormData) {
     redirect(`/dashboard/listings/${listingId}/edit?error=required`);
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect(`/dashboard/listings/${listingId}/edit?error=coordinates`);
-  if (photoUrl) { try { const parsed = new URL(photoUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect(`/dashboard/listings/${listingId}/edit?error=photo`); } catch { redirect(`/dashboard/listings/${listingId}/edit?error=photo`); } }
+  for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl]) {
+    if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect(`/dashboard/listings/${listingId}/edit?error=url`); } }
+  }
+  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect(`/dashboard/listings/${listingId}/edit?error=email`);
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect(`/dashboard/listings/${listingId}/edit?error=price`);
   }
