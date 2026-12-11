@@ -43,7 +43,7 @@ export async function createProviderListing(formData: FormData) {
     redirect("/dashboard?error=required");
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect("/dashboard?error=coordinates");
-  if (photoUrl && !/^https?:\\/\\//i.test(photoUrl)) redirect("/dashboard?error=photo");
+  if (photoUrl) { try { const parsed = new URL(photoUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect("/dashboard?error=photo"); } catch { redirect("/dashboard?error=photo"); } }
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect("/dashboard?error=price");
   }
