@@ -55,8 +55,6 @@ export async function createProviderListing(formData: FormData) {
     services,
     amenities,
     price_from: price,
-    status: "draft",
-    is_verified: false
   });
   if (error) redirect("/dashboard?error=save");
   revalidatePath("/dashboard");
