@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, PawPrint, ShieldCheck } from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { signOutProvider, updateProviderListing } from "@/app/actions";
+
+export const metadata = { title: "Edit draft listing | PawStay", robots: { index: false, follow: false } };
+
+type Listing = {
+  id: string; business_name: string; town: string; county: string; postcode_area: string;
+  description: string; pet_types: string[]; services: string[]; amenities: string[]; price_from: number | null;
+};
+
+export default async function EditListingPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const { data } = await supabase.from("provider_listings")
+    .select("id,business_name,town,county,postcode_area,description,pet_types,services,amenities,price_from,status,is_verified")
+    .eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (!data || data.status !== "draft" || data.is_verified) notFound();
+  const listing = data as Listing;
+
+  return (
+    <main className="dashboard-page">
+      <header className="directory-header">
+        <Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link>
+        <div className="admin-header-actions"><Link href="/dashboard" className="back-home"><ArrowLeft size={14}/> Dashboard</Link><form action={signOutProvider}><button className="dashboard-signout">Sign out</button></form></div>
+      </header>
+      <div className="dashboard-wrap edit-listing-wrap">
+        <div className="dashboard-heading"><div><span className="eyebrow">OWNER WORKSPACE</span><h1>Edit your <em>draft.</em></h1><p>Keep your business details accurate before the PawStay review.</p></div></div>
+        {query.error && <div className="dashboard-alert">{query.error === "required" ? "Complete all required fields and select at least one pet type and service." : query.error === "price" ? "Enter a valid starting price." : "This draft could not be updated. Please try again."}</div>}
+        <section className="dashboard-section">
+          <form action={updateProviderListing} className="listing-form">
+            <input type="hidden" name="listing_id" value={listing.id}/>
+            <label>Business name *<input name="business_name" required minLength={2} maxLength={120} defaultValue={listing.business_name}/></label>
+            <div className="listing-form-row"><label>Town or city *<input name="town" required maxLength={100} defaultValue={listing.town}/></label><label>County *<input name="county" required maxLength={100} defaultValue={listing.county}/></label><label>Postcode area<input name="postcode_area" maxLength={8} defaultValue={listing.postcode_area ?? ""}/></label></div>
+            <label>Business description<textarea name="description" rows={5} maxLength={5000} defaultValue={listing.description ?? ""}/></label>
+            <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item} defaultChecked={(listing.pet_types ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
+            <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item} defaultChecked={(listing.services ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
+            <div className="listing-form-row"><label>Facilities / amenities<input name="amenities" defaultValue={(listing.amenities ?? []).join(", ")}/></label><label>Starting price per night (£)<input name="price_from" type="number" min="0" max="100000" step="0.01" defaultValue={listing.price_from ?? ""}/></label></div>
+            <div className="listing-form-foot"><p><ShieldCheck size={15}/> Changes are saved to your draft only. Admin approval is still required before publication.</p><button type="submit">Save draft changes <ShieldCheck size={15}/></button></div>
+          </form>
+        </section>
+      </div>
+    </main>
+  );
+}
