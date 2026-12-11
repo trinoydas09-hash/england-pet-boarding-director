@@ -381,3 +381,66 @@ button,input,select{font:inherit}
 .back-home{display:flex;align-items:center;gap:6px;color:#718076;font-size:10px}
 .edit-listing-wrap .dashboard-heading{margin-bottom:25px}
 @media(max-width:760px){.owner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.owner-stat-card{padding:14px;min-height:105px}.owner-listing-note{margin-left:57px}}
+
+
+/* Premium photography refresh — homepage only */
+.hero-art.hero-photo{height:clamp(390px,40vw,520px);max-width:620px;border-radius:7px;overflow:hidden;justify-self:end;box-shadow:0 24px 60px #20352d20;background:#e4e6dc}
+.hero-photo-image{object-fit:cover;object-position:center 43%}
+.hero-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,#14271a00 48%,#14271a65 100%);z-index:1}
+.hero-art.hero-photo .art-caption{z-index:2;left:24px;bottom:24px;background:#fffefaed;box-shadow:0 10px 30px #172c201c}
+.hero-photo-tag{position:absolute;z-index:2;top:22px;left:22px;padding:9px 12px;background:#fffefaed;color:#3e5b49;font-size:8px;letter-spacing:.14em;font-weight:700}
+.category-illustration.category-photo{height:220px;display:block;background:#e7eee5}
+.category-photo-image{object-fit:cover;transition:transform .55s ease}
+.category-card:hover .category-photo-image{transform:scale(1.045)}
+.category-illustration.category-photo:before,.category-illustration.category-photo:after{display:none}
+.category-number{z-index:2;background:#fffefaed;padding:7px 9px;color:#52685a}
+.featured-section{padding-top:78px;padding-bottom:92px;background:#faf9f5}
+.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.featured-card{background:#fff;border:1px solid #e9e8e0;min-width:0;transition:transform .25s ease,box-shadow .25s ease}
+.featured-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px #20352d12}
+.featured-image{height:225px;display:block;position:relative;overflow:hidden;background:#e9eee7}
+.featured-image img{object-fit:cover;transition:transform .5s ease}
+.featured-card:hover .featured-image img{transform:scale(1.04)}
+.demo-photo-label{position:absolute;top:14px;left:14px;z-index:1;background:#fffefaed;color:#536c59;padding:7px 9px;font-size:8px;letter-spacing:.12em;font-weight:700}
+.featured-card-content{padding:19px 20px 15px}
+.featured-location{display:flex;align-items:center;gap:6px;color:#89948b;font-size:9px}
+.featured-location svg{color:#aa8a65}
+.featured-card-content h3{font:500 21px Georgia,'Times New Roman',serif;color:#29483c;margin:11px 0 15px}
+.featured-card-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eeeee8;padding-top:12px;color:#748176;font-size:10px}
+.featured-card-bottom>a{width:30px;height:30px;border:1px solid #e8e9e1;border-radius:50%;display:grid;place-items:center;color:#59715f}
+.featured-disclaimer{font-size:8px;color:#a0a79f;margin:12px 0 0}
+.lifestyle-section{background:#29483c;color:#fff;padding:88px 7.2%;display:grid;grid-template-columns:.85fr 1.15fr;gap:8%;align-items:center;overflow:hidden}
+.lifestyle-copy{max-width:440px}
+.lifestyle-copy h2{font:500 clamp(42px,4.6vw,60px)/1.06 Georgia,'Times New Roman',serif;letter-spacing:-1.6px;margin:20px 0;color:#f7f4eb}
+.lifestyle-copy h2 em{color:#d3b184;font-weight:500}
+.lifestyle-copy>p{font-size:12px;line-height:1.95;color:#c5d0c7;max-width:390px}
+.lifestyle-points{display:grid;gap:13px;margin-top:25px}
+.lifestyle-points span{display:flex;align-items:center;gap:10px;font-size:10px;color:#e2e9e2}
+.lifestyle-points svg{color:#d4b58b;stroke-width:1.6}
+.lifestyle-photos{height:390px;position:relative;min-width:0}
+.lifestyle-main-photo{position:absolute;inset:0 9% 0 0;overflow:hidden;border-radius:4px}
+.lifestyle-main-photo img,.lifestyle-inset-photo img{object-fit:cover}
+.lifestyle-inset-photo{position:absolute;width:39%;height:47%;right:0;bottom:-20px;border:8px solid #29483c;overflow:hidden;border-radius:4px;background:#e8e9e0}
+.lifestyle-photo-note{position:absolute;top:17px;left:17px;padding:9px 11px;background:#fffefaed;color:#49614f;font-size:8px;font-weight:700;letter-spacing:.12em}
+@media(max-width:1000px){
+ .hero-art.hero-photo{transform:none;height:420px}
+ .category-illustration.category-photo{height:190px}
+ .featured-image{height:190px}
+ .lifestyle-section{padding-left:5%;padding-right:5%;gap:5%}
+}
+@media(max-width:760px){
+ .hero-art.hero-photo{width:100%;height:340px;max-width:520px;align-self:center;transform:none;margin:4px 0 0}
+ .hero-art.hero-photo .art-caption{left:14px;bottom:14px;padding:10px 12px}
+ .hero-photo-tag{top:13px;left:13px;font-size:7px}
+ .category-grid,.featured-grid{grid-template-columns:1fr;gap:15px}
+ .category-illustration.category-photo{height:225px}
+ .featured-section{padding-top:70px;padding-bottom:70px}
+ .featured-image{height:235px}
+ .lifestyle-section{grid-template-columns:1fr;gap:34px;padding:68px 6%}
+ .lifestyle-photos{height:320px;margin-right:4%}
+ .lifestyle-main-photo{right:7%}
+ .lifestyle-inset-photo{width:42%;height:46%;bottom:-12px;border-width:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .category-photo-image,.featured-image img,.featured-card{transition:none}
+}
