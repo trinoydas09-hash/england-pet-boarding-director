@@ -19,14 +19,27 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data, error } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(data && !error);
+  const claims = !error ? data?.claims : undefined;
+  const isAuthenticated = Boolean(claims);
+  const isAdmin = claims?.app_metadata?.role === "admin";
+  const aal = claims?.aal ?? "aal1";
   const pathname = request.nextUrl.pathname;
   const isAdminLogin = pathname === "/admin/login";
+  const isMfaSetup = pathname === "/admin/mfa";
 
-  if (pathname.startsWith("/admin") && !isAdminLogin && !isAuthenticated) {
-    const destination = new URL("/admin/login", request.url);
-    destination.searchParams.set("next", pathname);
-    return NextResponse.redirect(destination);
+  if (pathname.startsWith("/admin")) {
+    if (isAdminLogin) {
+      if (isAdmin) return NextResponse.redirect(new URL(aal === "aal2" ? "/admin" : "/admin/mfa", request.url));
+      return response;
+    }
+    if (!isAuthenticated || !isAdmin) {
+      const destination = new URL("/admin/login", request.url);
+      destination.searchParams.set("error", isAuthenticated ? "not-admin" : "session");
+      return NextResponse.redirect(destination);
+    }
+    if (!isMfaSetup && aal !== "aal2") {
+      return NextResponse.redirect(new URL("/admin/mfa", request.url));
+    }
   }
 
   if (pathname.startsWith("/dashboard") && !isAuthenticated) {
@@ -35,12 +48,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(destination);
   }
 
-  if (isAdminLogin && isAuthenticated && data?.claims?.app_metadata?.role === "admin") {
-    return NextResponse.redirect(new URL("/admin", request.url));
-  }
-
   if (pathname === "/auth" && isAuthenticated) {
-    const destination = data?.claims?.app_metadata?.role === "admin" ? "/admin" : "/dashboard";
+    const destination = isAdmin ? (aal === "aal2" ? "/admin" : "/admin/mfa") : "/dashboard";
     return NextResponse.redirect(new URL(destination, request.url));
   }
 
