@@ -759,3 +759,24 @@ button,input,select{font:inherit}
 .admin-provider-listings em{font-style:normal;color:#92764f}
 .admin-provider-listings a{color:#55755b;text-decoration:underline}
 @media(max-width:680px){.admin-business-card{padding:14px}.admin-business-badges{justify-content:flex-start}.admin-provider-listings li{grid-template-columns:1fr auto}.admin-provider-listings em{grid-column:1}.admin-business-actions{align-items:flex-start;flex-direction:column}.admin-business-actions details{width:100%}.admin-business-form .listing-form-row{grid-template-columns:1fr}}
+
+/* Secure direct-to-Supabase business photo uploader */
+.photo-uploader{display:grid;gap:14px;padding:18px;border:1px solid #dfe6dc;border-radius:14px;background:#f8faf6}
+.photo-uploader-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.photo-uploader-heading strong{display:block;color:#23382b;font-size:14px}
+.photo-uploader-heading p{margin:5px 0 0;color:#6e7b70;font-size:12px;line-height:1.5}
+.photo-uploader-heading>span{color:#55765b;font-size:12px;font-weight:700}
+.photo-uploader-controls{display:flex;flex-wrap:wrap;gap:10px}
+.photo-upload-control{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:8px;background:#234c35;color:#fff;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden}
+.photo-upload-control.secondary{background:#e9efe7;color:#2e4c37}
+.photo-upload-control input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photo-upload-control input:disabled{cursor:not-allowed}
+.photo-uploader-preview{display:flex;align-items:center;gap:12px;color:#47664e;font-size:12px;font-weight:600}
+.photo-uploader-preview img{width:72px;height:58px;border-radius:8px;object-fit:cover}
+.photo-uploader-gallery{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.photo-uploader-gallery li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;width:min(100%,280px);padding:7px;border:1px solid #e2e8df;border-radius:9px;background:#fff}
+.photo-uploader-gallery img{width:54px;height:46px;border-radius:6px;object-fit:cover}
+.photo-uploader-gallery span{color:#526455;font-size:11px}
+.photo-uploader-gallery button{border:0;background:transparent;color:#8a4c42;font-size:11px;cursor:pointer}
+.photo-uploader-error{margin:0;color:#a13f34;font-size:12px}
+@media(max-width:600px){.photo-uploader{padding:13px}.photo-uploader-controls{display:grid}.photo-upload-control{width:100%}}
