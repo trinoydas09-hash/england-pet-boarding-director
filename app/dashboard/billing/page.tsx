@@ -19,7 +19,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
   const [{ data: listings }, { data: plans }, { data: invoices }, { data: methods }] = await Promise.all([
     supabase.from("provider_listings").select("id,business_name,town,county").eq("owner_id",user.id).order("created_at",{ascending:false}),
-    supabase.from("plans").select("id,name,description,price_pence,currency,billing_period,duration_days,listing_limit,is_featured,benefits").eq("is_active",true).order("sort_order"),
+    supabase.from("plans").select("id,name,description,price_pence,currency,billing_period,duration_days,listing_limit,is_featured,benefits").eq("is_active",true).gt("price_pence",0).order("sort_order"),
     supabase.from("invoices").select("id,invoice_number,plan_name_snapshot,amount_pence,status,created_at,due_at").eq("provider_id",user.id).order("created_at",{ascending:false}).limit(20),
     supabase.from("payment_methods").select("manual_enabled").eq("id",true).maybeSingle()
   ]);
