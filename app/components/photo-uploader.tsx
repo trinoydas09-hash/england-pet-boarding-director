@@ -43,6 +43,19 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
     return supabase.storage.from("provider-photos").getPublicUrl(data.path).data.publicUrl;
   }
 
+  async function removeStoredPhoto(url: string) {
+    const marker = "/storage/v1/object/public/provider-photos/";
+    const markerIndex = url.indexOf(marker);
+    if (markerIndex < 0) return;
+
+    const path = decodeURIComponent(url.slice(markerIndex + marker.length));
+    if (!path.startsWith(`${userId}/`)) return;
+
+    const supabase = createSupabaseBrowserClient();
+    const { error: removeError } = await supabase.storage.from("provider-photos").remove([path]);
+    if (removeError) throw removeError;
+  }
+
   async function handleCoverChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -50,7 +63,16 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
     setBusy(true);
     setError("");
     try {
-      setCover(await upload(file));
+      const previousCover = cover;
+      const nextCover = await upload(file);
+      setCover(nextCover);
+      if (previousCover) {
+        try {
+          await removeStoredPhoto(previousCover);
+        } catch {
+          setError("The new cover is uploaded, but the previous file could not be deleted.");
+        }
+      }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "The image could not be uploaded.");
     } finally {
@@ -80,13 +102,40 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
     }
   }
 
+  async function handleGalleryRemove(url: string) {
+    setBusy(true);
+    setError("");
+    try {
+      await removeStoredPhoto(url);
+      setGallery((current) => current.filter((item) => item !== url));
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "The image could not be removed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCoverRemove() {
+    if (!cover) return;
+    setBusy(true);
+    setError("");
+    try {
+      await removeStoredPhoto(cover);
+      setCover("");
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "The cover photo could not be removed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="photo-uploader" aria-label="Business photos">
       <input type="hidden" name="photo_url" value={cover} />
       <input type="hidden" name="gallery_photo_urls" value={gallery.join("\n")} />
       <div className="photo-uploader-heading">
         <div><strong>Business photos</strong><p>Upload JPG, PNG or WebP images. Maximum 5 MB each; up to 8 gallery photos.</p></div>
-        {busy && <span role="status">Uploading…</span>}
+        {busy && <span role="status">Working…</span>}
       </div>
       <div className="photo-uploader-controls">
         <label className="photo-upload-control">
@@ -98,8 +147,8 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleGalleryChange} disabled={busy || gallery.length >= MAX_GALLERY_PHOTOS} />
         </label>
       </div>
-      {cover && <div className="photo-uploader-preview"><Image src={cover} alt="Business cover preview" width={72} height={58} unoptimized /><span>Cover photo uploaded</span></div>}
-      {gallery.length > 0 && <ul className="photo-uploader-gallery">{gallery.map((url, index) => <li key={url}><Image src={url} alt={`Business gallery photo ${index + 1}`} width={54} height={46} unoptimized /><span>Photo {index + 1}</span><button type="button" onClick={() => setGallery((current) => current.filter((item) => item !== url))}>Remove</button></li>)}</ul>}
+      {cover && <div className="photo-uploader-preview"><Image src={cover} alt="Business cover preview" width={72} height={58} unoptimized /><span>Cover photo uploaded</span><button type="button" onClick={handleCoverRemove} disabled={busy}>Remove</button></div>}
+      {gallery.length > 0 && <ul className="photo-uploader-gallery">{gallery.map((url, index) => <li key={url}><Image src={url} alt={`Business gallery photo ${index + 1}`} width={54} height={46} unoptimized /><span>Photo {index + 1}</span><button type="button" onClick={() => handleGalleryRemove(url)} disabled={busy}>Remove</button></li>)}</ul>}
       {error && <p className="photo-uploader-error" role="alert">{error}</p>}
     </section>
   );
