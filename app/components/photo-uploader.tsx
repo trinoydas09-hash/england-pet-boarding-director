@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import Image from "next/image";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type PhotoUploaderProps = {
@@ -97,8 +98,8 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleGalleryChange} disabled={busy || gallery.length >= MAX_GALLERY_PHOTOS} />
         </label>
       </div>
-      {cover && <div className="photo-uploader-preview"><img src={cover} alt="Business cover preview" /><span>Cover photo uploaded</span></div>}
-      {gallery.length > 0 && <ul className="photo-uploader-gallery">{gallery.map((url, index) => <li key={url}><img src={url} alt={`Business gallery photo ${index + 1}`} /><span>Photo {index + 1}</span><button type="button" onClick={() => setGallery((current) => current.filter((item) => item !== url))}>Remove</button></li>)}</ul>}
+      {cover && <div className="photo-uploader-preview"><Image src={cover} alt="Business cover preview" width={72} height={58} unoptimized /><span>Cover photo uploaded</span></div>}
+      {gallery.length > 0 && <ul className="photo-uploader-gallery">{gallery.map((url, index) => <li key={url}><Image src={url} alt={`Business gallery photo ${index + 1}`} width={54} height={46} unoptimized /><span>Photo {index + 1}</span><button type="button" onClick={() => setGallery((current) => current.filter((item) => item !== url))}>Remove</button></li>)}</ul>}
       {error && <p className="photo-uploader-error" role="alert">{error}</p>}
     </section>
   );
