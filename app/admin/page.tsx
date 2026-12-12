@@ -69,7 +69,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <main className="dashboard-page admin-page">
       <header className="directory-header">
         <Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link>
-        <div className="admin-header-actions"><Link href="/admin/subscriptions" className="back-home">Subscriptions</Link><Link href="/admin/plans" className="back-home">Plans</Link><Link href="/admin/payments" className="back-home"><ShieldCheck size={14}/> Payments</Link><Link href="/dashboard" className="back-home"><ArrowLeft size={14}/> Owner dashboard</Link><form action={signOutProvider}><button className="dashboard-signout">Sign out</button></form></div>
+        <div className="admin-header-actions"><Link href="/admin/businesses" className="back-home">Businesses</Link><Link href="/admin/providers" className="back-home">Providers</Link><Link href="/admin/subscriptions" className="back-home">Subscriptions</Link><Link href="/admin/plans" className="back-home">Plans</Link><Link href="/admin/payments" className="back-home"><ShieldCheck size={14}/> Payments</Link><Link href="/dashboard" className="back-home"><ArrowLeft size={14}/> Owner dashboard</Link><form action={signOutProvider}><button className="dashboard-signout">Sign out</button></form></div>
       </header>
 
       <div className="dashboard-wrap admin-wrap">
