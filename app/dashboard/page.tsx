@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut, Clock3, BadgeCheck, XCircle, Edit3, CreditCard } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createProviderListing, signOutProvider } from "@/app/actions";
+import { PhotoUploader } from "@/app/components/photo-uploader";
 
 export const metadata = { title: "Provider dashboard | PawStay", robots: { index: false, follow: false } };
 
@@ -92,7 +93,7 @@ export default async function DashboardPage({
             <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" placeholder="Link to council licence or supporting evidence"/></label>
 
             <div className="listing-form-row"><label>Latitude (optional)<input name="latitude" type="number" min="49.8" max="55.9" step="any" placeholder="e.g. 51.4545"/></label><label>Longitude (optional)<input name="longitude" type="number" min="-6.5" max="2.1" step="any" placeholder="e.g. -2.5879"/></label></div>
-            <label>Cover photo URL (optional)<input name="photo_url" type="url" placeholder="https://…"/></label><label>Additional business photo URLs (optional, comma or new-line separated)<textarea name="gallery_photo_urls" rows={3} placeholder="https://photo-one… , https://photo-two…"/></label>
+            <PhotoUploader userId={user.id} />
             <p className="dashboard-footnote">Map coordinates must be the real business location in England. Listings without both coordinates stay off the map. PawStay reviews location accuracy before publishing.</p>
             <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item}/> {item}</label>)}</div></fieldset>
             <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding","Pet hotel","Dog boarding","Cat boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item}/> {item}</label>)}</div></fieldset>
