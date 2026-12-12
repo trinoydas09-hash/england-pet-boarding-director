@@ -41,7 +41,8 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
           <small><LockKeyhole size={14}/> Protected administrator sign-in</small>
         </div>
         <div className="admin-login-card">
-          <span className="eyebrow">ADMINISTRATOR PORTAL</span>\n          <div className="billing-admin-user"><ShieldCheck size={13}/> Admin username: <strong>trinoyadmin</strong></div>
+          <span className="eyebrow">ADMINISTRATOR PORTAL</span>
+          <div className="billing-admin-user"><ShieldCheck size={13}/> Admin username: <strong>trinoyadmin</strong></div>
           <h2>Welcome back</h2>
           <p>Sign in with the email and password linked to the authorised admin account.</p>
           <form action={signInAdmin}>
