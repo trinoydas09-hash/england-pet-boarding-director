@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, PawPrint, ShieldCheck } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { signOutProvider, updateProviderListing } from "@/app/actions";
+import { PhotoUploader } from "@/app/components/photo-uploader";
 
 export const metadata = { title: "Edit draft listing | PawStay", robots: { index: false, follow: false } };
 
@@ -26,6 +27,7 @@ export default async function EditListingPage({ params, searchParams }: {
     .eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!data || data.status !== "draft" || data.is_verified) notFound();
   const listing = data as Listing;
+  const { data: galleryPhotos } = await supabase.from("provider_listing_photos").select("photo_url").eq("listing_id", id).order("sort_order");
 
   return (
     <main className="dashboard-page">
@@ -49,7 +51,7 @@ export default async function EditListingPage({ params, searchParams }: {
             <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" defaultValue={listing.licence_evidence_url ?? ""}/></label>
 
             <div className="listing-form-row"><label>Latitude (optional)<input name="latitude" type="number" min="49.8" max="55.9" step="any" defaultValue={listing.latitude ?? ""}/></label><label>Longitude (optional)<input name="longitude" type="number" min="-6.5" max="2.1" step="any" defaultValue={listing.longitude ?? ""}/></label></div>
-            <label>Cover photo URL (optional)<input name="photo_url" type="url" defaultValue={listing.photo_url ?? ""} placeholder="https://…"/></label><label>Additional business photo URLs (optional, comma or new-line separated)<textarea name="gallery_photo_urls" rows={3} placeholder="Add more real business photo links"/></label>
+            <PhotoUploader userId={user.id} coverUrl={listing.photo_url} galleryUrls={(galleryPhotos ?? []).map((photo) => photo.photo_url)} />
             <fieldset><legend>Pets accepted *</legend><div className="listing-checks">{["Dogs","Cats","Other pets"].map((item)=><label key={item}><input type="checkbox" name="pet_types" value={item} defaultChecked={(listing.pet_types ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
             <fieldset><legend>Boarding services *</legend><div className="listing-checks">{["Kennels","Home boarding","Cattery","Small pet boarding","Pet hotel","Dog boarding","Cat boarding"].map((item)=><label key={item}><input type="checkbox" name="services" value={item} defaultChecked={(listing.services ?? []).includes(item)}/> {item}</label>)}</div></fieldset>
             <div className="listing-form-row"><label>Facilities / amenities<input name="amenities" defaultValue={(listing.amenities ?? []).join(", ")}/></label><label>Starting price per night (£)<input name="price_from" type="number" min="0" max="100000" step="0.01" defaultValue={listing.price_from ?? ""}/></label></div>
