@@ -18,19 +18,30 @@ export async function middleware(request: NextRequest) {
     }
   });
 
-  // Validate the access token and refresh the cookie-backed session when needed.
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = Boolean(data && !error);
+  const pathname = request.nextUrl.pathname;
+  const isAdminLogin = pathname === "/admin/login";
 
-  if ((request.nextUrl.pathname.startsWith("/dashboard") ||
-       request.nextUrl.pathname.startsWith("/admin")) && !isAuthenticated) {
-    const destination = new URL("/auth", request.url);
-    destination.searchParams.set("next", request.nextUrl.pathname);
+  if (pathname.startsWith("/admin") && !isAdminLogin && !isAuthenticated) {
+    const destination = new URL("/admin/login", request.url);
+    destination.searchParams.set("next", pathname);
     return NextResponse.redirect(destination);
   }
 
-  if (request.nextUrl.pathname === "/auth" && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (pathname.startsWith("/dashboard") && !isAuthenticated) {
+    const destination = new URL("/auth", request.url);
+    destination.searchParams.set("next", pathname);
+    return NextResponse.redirect(destination);
+  }
+
+  if (isAdminLogin && isAuthenticated && data?.claims?.app_metadata?.role === "admin") {
+    return NextResponse.redirect(new URL("/admin", request.url));
+  }
+
+  if (pathname === "/auth" && isAuthenticated) {
+    const destination = data?.claims?.app_metadata?.role === "admin" ? "/admin" : "/dashboard";
+    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   return response;
