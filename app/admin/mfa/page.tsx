@@ -32,7 +32,7 @@ export default function AdminMfaPage() {
         }
         const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
         if (factorError) throw factorError;
-        const verified = factorData.totp.find((item) => item.status === "verified");
+        const verified = factorData.totp[0];
         if (verified) {
           const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
           if (aalError) throw aalError;
@@ -45,7 +45,7 @@ export default function AdminMfaPage() {
             setMode("challenge");
           }
         } else {
-          const pending = factorData.totp.find((item) => item.status === "unverified");
+          const pending = factorData.all.find((item) => item.factor_type === "totp" && item.status === "unverified");
           if (pending) {
             await supabase.auth.mfa.unenroll({ factorId: pending.id });
           }
@@ -136,7 +136,7 @@ export default function AdminMfaPage() {
           </form>}
           {error && <div className="auth-message" role="alert">{error}</div>}
           {notice && <div className="auth-message" role="status">{notice}</div>}
-          <small>Never share your authenticator code or setup key. If you lose access, use Supabase account recovery.</small>
+          <small>Never share your authenticator code or setup key. If you lose your authenticator, the project owner will need to verify your identity and reset the MFA factor in Supabase before you can sign in again.</small>
         </div>
       </section>
     </main>
