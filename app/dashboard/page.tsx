@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut, Clock3, BadgeCheck, XCircle, Edit3 } from "lucide-react";
+import { ArrowUpRight, ClipboardList, PlusCircle, ShieldCheck, PawPrint, LogOut, Clock3, BadgeCheck, XCircle, Edit3, CreditCard } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createProviderListing, signOutProvider } from "@/app/actions";
 
@@ -46,6 +46,7 @@ export default async function DashboardPage({
           <div><span className="eyebrow">PROVIDER WORKSPACE</span><h1>Your business,<br/><em>beautifully presented.</em></h1><p>Track your listings, update draft details and see your directory status.</p></div>
           <div className="dashboard-user"><span>Signed in as</span><b>{user.email}</b><small><ShieldCheck size={13}/> Owner account</small></div>
         </div>
+        <div className="owner-quick-links"><Link href="/dashboard/billing"><CreditCard size={15}/> Plans & billing <ArrowUpRight size={14}/></Link></div>
         {params.submitted === "1" && <div className="dashboard-alert success">Your listing has been submitted as a draft. It will not appear publicly until PawStay reviews and approves it.</div>}
         {params.updated === "1" && <div className="dashboard-alert success">Your draft listing has been updated.</div>}
         {params.claim === "submitted" && <div className="dashboard-alert success">Your business claim request has been submitted for admin review.</div>}
