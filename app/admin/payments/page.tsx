@@ -37,8 +37,8 @@ export default async function AdminPaymentsPage({searchParams}:{searchParams:Pro
       {(error||metricsError)&&<div className="dashboard-alert">Some billing data could not be loaded. Check billing table permissions and migrations.</div>}
       <section className="admin-stat-grid billing-metric-grid">
         <article className="admin-stat-card"><span className="admin-stat-icon verified"><Banknote size={18}/></span><span className="admin-stat-label">All-time revenue</span><strong>{money(metrics.total_revenue_pence??0)}</strong><small>Verified successful payments</small></article>
-        <article className="admin-stat-card"><span className="admin-stat-icon"><CreditCard size={18}/></span><span className="admin-stat-label">Today's revenue</span><strong>{money(metrics.today_revenue_pence??0)}</strong><small>Verified today</small></article>
-        <article className="admin-stat-card"><span className="admin-stat-icon pending"><Clock3 size={18}/></span><span className="admin-stat-label">This month's revenue</span><strong>{money(metrics.month_revenue_pence??0)}</strong><small>Verified this month</small></article>
+        <article className="admin-stat-card"><span className="admin-stat-icon"><CreditCard size={18}/></span><span className="admin-stat-label">Today&apos;s revenue</span><strong>{money(metrics.today_revenue_pence??0)}</strong><small>Verified today</small></article>
+        <article className="admin-stat-card"><span className="admin-stat-icon pending"><Clock3 size={18}/></span><span className="admin-stat-label">This month&apos;s revenue</span><strong>{money(metrics.month_revenue_pence??0)}</strong><small>Verified this month</small></article>
         <article className="admin-stat-card"><span className="admin-stat-icon suspended"><Clock3 size={18}/></span><span className="admin-stat-label">Pending payments</span><strong>{metrics.pending_payments??0}</strong><small>Awaiting transaction checks</small></article>
       </section>
       <section className="dashboard-section">
