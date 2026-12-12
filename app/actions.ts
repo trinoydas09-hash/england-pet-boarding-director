@@ -273,10 +273,7 @@ export async function createProviderClaimRequest(formData: FormData) {
 
 
 export async function reviewProviderClaimRequest(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/auth");
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user || user.app_metadata?.role !== "admin") redirect("/");
+  const { supabase, user } = await requireAdminAal2();
   const claimId = clean(formData.get("claim_id"));
   const decision = clean(formData.get("decision"));
   const notes = clean(formData.get("review_notes"));
