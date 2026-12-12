@@ -2,13 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 const get=(form:FormData,key:string)=>String(form.get(key)??"").trim();
 
 export async function savePlan(formData:FormData) {
-  const supabase=await createSupabaseServerClient(); if(!supabase) redirect("/admin/login");
-  const {data:{user}}=await supabase.auth.getUser(); if(!user||user.app_metadata?.role!=="admin") redirect("/admin/login");
+  const {supabase,user}=await requireAdminAal2();
   const id=get(formData,"id");
   const name=get(formData,"name");
   const code=get(formData,"code").toLowerCase();
