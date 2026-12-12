@@ -735,3 +735,27 @@ button,input,select{font:inherit}
 .admin-toggle-setting{display:flex!important;align-items:center;gap:9px;padding:14px;background:#f6f8f3;border:1px solid #e5ebe1}
 .admin-toggle-setting input{width:16px;height:16px}
 @media(max-width:680px){.billing-admin-links{align-items:flex-start;flex-direction:column}.admin-plan-card{padding:15px}.admin-plan-card-head{align-items:flex-start;flex-direction:column}}
+
+.admin-business-form{display:grid;gap:16px}
+.admin-business-form>label{display:grid;gap:7px;font-size:10px;color:#647369;font-weight:600}
+.admin-business-form input:not([type=checkbox]),.admin-business-form textarea{width:100%;min-width:0;border:1px solid #e7e8e0;background:#fff;padding:11px 12px;color:#29483c;font:11px 'DM Sans',sans-serif}
+.admin-business-form fieldset{border:1px solid #e9e9e2;padding:14px}
+.admin-business-form legend{font-size:10px;color:#647369;font-weight:700;padding:0 6px}
+.admin-business-checks{display:flex;gap:12px 20px;flex-wrap:wrap}
+.admin-business-checks label{display:flex;align-items:center;gap:7px;color:#647369;font-size:10px}
+.admin-business-warning{padding:13px 15px;background:#f4eee3;border:1px solid #e9dfce;color:#866e4c;font-size:10px;line-height:1.7}
+.admin-business-form>button{justify-self:start}
+.admin-business-list{display:grid;gap:14px}
+.admin-business-card{border:1px solid #e9e9e2;background:#fff;padding:19px}
+.admin-business-badges{display:flex;gap:7px;flex-wrap:wrap}
+.admin-business-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:15px}
+.admin-business-actions details{width:100%;max-width:520px}
+.admin-business-actions summary{cursor:pointer;color:#95685d;font-size:10px}
+.admin-business-actions .billing-review-form{margin-top:10px}
+.admin-provider-search{height:42px;flex:1;min-width:160px;border:1px solid #e7e8e0;background:#fff;padding:0 12px;color:#29483c;font:10px 'DM Sans',sans-serif}
+.admin-owner-id{display:block;max-width:100%;overflow-wrap:anywhere;color:#89958c;font-size:9px;margin-top:7px}
+.admin-provider-listings{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid #eef0ea}
+.admin-provider-listings li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1ec;font-size:9px;color:#647369}
+.admin-provider-listings em{font-style:normal;color:#92764f}
+.admin-provider-listings a{color:#55755b;text-decoration:underline}
+@media(max-width:680px){.admin-business-card{padding:14px}.admin-business-badges{justify-content:flex-start}.admin-provider-listings li{grid-template-columns:1fr auto}.admin-provider-listings em{grid-column:1}.admin-business-actions{align-items:flex-start;flex-direction:column}.admin-business-actions details{width:100%}.admin-business-form .listing-form-row{grid-template-columns:1fr}}
