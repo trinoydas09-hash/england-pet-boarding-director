@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft,Building2,PlusCircle,Search,ShieldCheck } from "lucide-react";
+import { ArrowLeft,Building2,PlusCircle,Search,ShieldCheck,PawPrint } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { suspendAdminBusiness } from "./actions";
 export const metadata={title:"Business management | PawStay Admin",robots:{index:false,follow:false}};
