@@ -27,7 +27,7 @@ export async function createProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
-  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
+  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\r\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
   const address = clean(formData.get("public_address"));
   const phone = clean(formData.get("phone"));
   const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
@@ -57,7 +57,7 @@ export async function createProviderListing(formData: FormData) {
   for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl, ...galleryUrls]) {
     if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect("/dashboard?error=url"); } }
   }
-  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect("/dashboard?error=email");
+  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) redirect("/dashboard?error=email");
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect("/dashboard?error=price");
   }
@@ -159,7 +159,7 @@ export async function updateProviderListing(formData: FormData) {
   const latitudeRaw = clean(formData.get("latitude"));
   const longitudeRaw = clean(formData.get("longitude"));
   const photoUrl = clean(formData.get("photo_url"));
-  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
+  const galleryUrls = clean(formData.get("gallery_photo_urls")).split(/[\r\n,]+/).map((value) => value.trim()).filter(Boolean).slice(0, 8);
   const address = clean(formData.get("public_address"));
   const phone = clean(formData.get("phone"));
   const fullPostcode = clean(formData.get("full_postcode")).toUpperCase();
@@ -176,7 +176,7 @@ export async function updateProviderListing(formData: FormData) {
     typeof value === "string" && ["Dogs", "Cats", "Other pets"].includes(value)
   );
   const services = formData.getAll("services").filter((value): value is string =>
-    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding"].includes(value)
+    typeof value === "string" && ["Kennels", "Home boarding", "Cattery", "Small pet boarding", "Pet hotel", "Dog boarding", "Cat boarding"].includes(value)
   );
   const amenities = clean(formData.get("amenities")).split(",").map((item) => item.trim()).filter(Boolean).slice(0, 12);
   const priceRaw = clean(formData.get("price_from"));
@@ -190,7 +190,7 @@ export async function updateProviderListing(formData: FormData) {
   for (const value of [photoUrl, websiteUrl, licenceEvidenceUrl, facebookUrl, instagramUrl, ...galleryUrls]) {
     if (value) { try { const parsed = new URL(value); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("url"); } catch { redirect(`/dashboard/listings/${listingId}/edit?error=url`); } }
   }
-  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) redirect(`/dashboard/listings/${listingId}/edit?error=email`);
+  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) redirect(`/dashboard/listings/${listingId}/edit?error=email`);
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect(`/dashboard/listings/${listingId}/edit?error=price`);
   }
@@ -220,6 +220,8 @@ export async function updateProviderListing(formData: FormData) {
   }).eq("id", listingId).eq("owner_id", user.id).eq("status", "draft").eq("is_verified", false).select("id").maybeSingle();
 
   if (error || !data) redirect(`/dashboard/listings/${listingId}/edit?error=not-editable`);
+  const { error: deletePhotosError } = await supabase.from("provider_listing_photos").delete().eq("listing_id", listingId);
+  if (deletePhotosError) redirect(`/dashboard/listings/${listingId}/edit?error=photos`);
   if (galleryUrls.length) {
     const { error: photoError } = await supabase.from("provider_listing_photos").insert(galleryUrls.map((url, index) => ({ listing_id: listingId, photo_url: url, sort_order: index + 1 })));
     if (photoError) redirect(`/dashboard/listings/${listingId}/edit?error=photos`);
@@ -238,7 +240,7 @@ export async function submitProviderEnquiry(formData: FormData) {
   const senderEmail = clean(formData.get("sender_email")).toLowerCase();
   const senderPhone = clean(formData.get("sender_phone"));
   const message = clean(formData.get("message"));
-  if (!listingId || senderName.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail) || message.length < 10) {
+  if (!listingId || senderName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || message.length < 10) {
     redirect("/search?error=enquiry");
   }
   const { error } = await supabase.from("provider_enquiries").insert({
@@ -260,7 +262,7 @@ export async function createProviderClaimRequest(formData: FormData) {
   const claimantRole = clean(formData.get("claimant_role"));
   const message = clean(formData.get("message"));
   const evidenceUrl = clean(formData.get("evidence_url"));
-  if (!listingId || claimantName.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(claimantEmail)) redirect("/search?claim=invalid");
+  if (!listingId || claimantName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(claimantEmail)) redirect("/search?claim=invalid");
   if (evidenceUrl) { try { const parsed = new URL(evidenceUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect("/search?claim=invalid"); } catch { redirect("/search?claim=invalid"); } }
   const { error } = await supabase.from("provider_claim_requests").insert({
     listing_id: listingId, claimant_user_id: user.id, claimant_name: claimantName,
