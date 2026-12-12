@@ -24,6 +24,13 @@ export async function savePaymentInstructions(formData:FormData) {
  if(payload.manual_enabled && !payload.bank_name && !payload.iban) redirect("/admin/payments/settings?error=details");
  const {error}=await supabase.from("payment_methods").update(payload).eq("id",true);
  if(error) redirect("/admin/payments/settings?error=save");
+ await supabase.from("audit_logs").insert({
+  actor_user_id:user.id,
+  action:"manual_payment_instructions.updated",
+  entity_type:"payment_method",
+  entity_id:"manual_bank_transfer",
+  details:{manual_enabled:payload.manual_enabled,bank_name:payload.bank_name,account_configured:Boolean(payload.account_number||payload.iban)}
+ });
  revalidatePath("/admin/payments/settings"); revalidatePath("/dashboard/billing");
  redirect("/admin/payments/settings?updated=1");
 }
