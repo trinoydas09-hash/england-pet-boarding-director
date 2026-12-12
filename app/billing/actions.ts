@@ -23,7 +23,11 @@ export async function createBillingInvoice(formData: FormData) {
     p_listing_id: listingId,
     p_plan_id: planId
   });
-  if (error || !invoiceId) redirect("/dashboard/billing?error=invoice");
+  if (error || !invoiceId) {
+    const message = error?.message?.toLowerCase() ?? "";
+    if (message.includes("not fully configured")) redirect("/dashboard/billing?error=payment-config");
+    redirect("/dashboard/billing?error=invoice");
+  }
   revalidatePath("/dashboard/billing");
   redirect(`/dashboard/billing/invoices/${invoiceId}`);
 }
