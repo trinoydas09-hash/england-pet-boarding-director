@@ -1,6 +1,7 @@
 import { saveAdminBusiness } from "./businesses/actions";
+import { PhotoUploader } from "@/app/components/photo-uploader";
 type BusinessFormData={id?:string;business_name?:string;town?:string;county?:string;description?:string;postcode_area?:string;full_postcode?:string;public_address?:string;phone?:string;contact_email?:string;website_url?:string;licence_number?:string;licensing_council?:string;licence_evidence_url?:string;photo_url?:string;latitude?:number|null;longitude?:number|null;price_from?:number|null;pet_types?:string[];services?:string[];amenities?:string[];social_links?:Record<string,string>;photos?:{photo_url:string}[]};
-export function BusinessForm({business}:{business?:BusinessFormData}){
+export function BusinessForm({business,userId}:{business?:BusinessFormData;userId:string}){
  const pets=["Dogs","Cats","Other pets"],services=["Kennels","Home boarding","Cattery","Small pet boarding","Pet hotel","Dog boarding","Cat boarding"];
  const socials=business?.social_links??{};
  return <form action={saveAdminBusiness} className="admin-business-form">
@@ -14,8 +15,8 @@ export function BusinessForm({business}:{business?:BusinessFormData}){
   <div className="listing-form-row"><label>Starting price (£ / day)<input name="price_from" type="number" min="0" max="100000" step="0.01" defaultValue={business?.price_from??""}/></label><label>Latitude<input name="latitude" type="number" min="49.8" max="55.9" step="any" defaultValue={business?.latitude??""}/></label><label>Longitude<input name="longitude" type="number" min="-6.5" max="2.1" step="any" defaultValue={business?.longitude??""}/></label></div>
   <label>Facilities / amenities (comma separated)<input name="amenities" defaultValue={(business?.amenities??[]).join(", ")}/></label>
   <div className="listing-form-row"><label>Licence number<input name="licence_number" maxLength={120} defaultValue={business?.licence_number??""}/></label><label>Licensing council<input name="licensing_council" maxLength={160} defaultValue={business?.licensing_council??""}/></label><label>Licence evidence URL<input name="licence_evidence_url" type="url" defaultValue={business?.licence_evidence_url??""}/></label></div>
-  <div className="listing-form-row"><label>Cover photo URL<input name="photo_url" type="url" defaultValue={business?.photo_url??""}/></label><label>Facebook URL<input name="facebook_url" type="url" defaultValue={socials.Facebook??""}/></label><label>Instagram URL<input name="instagram_url" type="url" defaultValue={socials.Instagram??""}/></label></div>
-  <label>Gallery photo URLs (one per line, max 8)<textarea name="gallery_photo_urls" rows={3} defaultValue={(business?.photos??[]).map(p=>p.photo_url).join("\n")}/></label>
+  <div className="listing-form-row"><PhotoUploader userId={userId} coverUrl={business?.photo_url} galleryUrls={(business?.photos??[]).map((photo)=>photo.photo_url)}/><label>Facebook URL<input name="facebook_url" type="url" defaultValue={socials.Facebook??""}/></label><label>Instagram URL<input name="instagram_url" type="url" defaultValue={socials.Instagram??""}/></label></div>
+  
   <div className="admin-business-warning">Saving creates or updates this listing as a draft and resets its verification. It will not appear publicly until a fresh admin review approves it. Do not enter unverified information or invented coordinates.</div>
   <button type="submit" className="admin-approve">{business?"Save changes and require review":"Create business draft"}</button>
  </form>;
