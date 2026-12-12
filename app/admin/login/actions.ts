@@ -19,5 +19,5 @@ export async function signInAdmin(formData: FormData) {
     redirect("/admin/login?error=not-admin");
   }
 
-  redirect("/admin");
+  redirect("/admin/mfa");
 }
