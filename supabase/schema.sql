@@ -413,7 +413,7 @@ create policy "Public owners and admins can view permitted listings"
   );
 
 
--- Fresh-install billing schema from supabase/migrations/20261212114900_add_pawstay_billing_foundation.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055047_add_pawstay_billing_foundation.sql
 -- PawStay hybrid billing foundation: one plan, invoice, payment and subscription system.
 -- Additive migration. Proposed plan prices are editable and are not market-validated.
 
@@ -701,7 +701,7 @@ revoke all on function public.admin_review_manual_payment(uuid,text,text) from p
 grant execute on function public.admin_review_manual_payment(uuid,text,text) to authenticated;
 
 
--- Fresh-install billing schema from supabase/migrations/20261212115500_add_provider_billing_checkout_functions.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055130_add_provider_billing_checkout_functions.sql
 -- Atomic provider checkout and manual-payment submission helpers.
 create or replace function public.provider_create_invoice(p_listing_id uuid, p_plan_id uuid)
 returns uuid
@@ -799,7 +799,7 @@ revoke all on function public.submit_manual_payment(uuid,text,text) from public,
 grant execute on function public.submit_manual_payment(uuid,text,text) to authenticated;
 
 
--- Fresh-install billing schema from supabase/migrations/20261212120000_add_admin_billing_metrics.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055214_add_admin_billing_metrics.sql
 -- Complete administrator grants for the RLS-protected review transaction and aggregate metrics.
 grant update on public.payments, public.invoices, public.subscriptions to authenticated;
 
@@ -832,7 +832,7 @@ revoke all on function public.admin_billing_metrics() from public, anon;
 grant execute on function public.admin_billing_metrics() to authenticated;
 
 
--- Fresh-install billing schema from supabase/migrations/20261212121500_harden_billing_permissions.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055346_harden_billing_permissions.sql
 -- Harden billing RPC and consolidate billing RLS policies.
 -- The provider submission function now runs as invoker; row/column permissions constrain it.
 drop function if exists public.submit_manual_payment(uuid,text,text);
@@ -986,7 +986,7 @@ create index if not exists subscriptions_created_by_idx on public.subscriptions(
 create index if not exists subscriptions_plan_idx on public.subscriptions(plan_id);
 
 
--- Fresh-install billing schema from supabase/migrations/20261212123000_fix_billing_rpc_column_permissions.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055432_fix_billing_rpc_column_permissions.sql
 -- Correct the invoker payment RPC to update only the column providers are permitted to change.
 create or replace function public.submit_manual_payment(
   p_invoice_id uuid,
@@ -1092,7 +1092,14 @@ create policy "Anyone can read active subscription plans" on public.plans for se
 using (is_active or (select (auth.jwt()->'app_metadata'->>'role'))='admin');
 
 
--- Fresh-install billing schema from supabase/migrations/20261212124000_grant_admin_billing_configuration.sql
+-- Fresh-install billing schema from supabase/migrations/20261212055527_grant_admin_billing_configuration.sql
 -- Allow administrators to maintain plan catalog and manual payment instructions.
 grant insert, update, delete on public.plans to authenticated;
 grant update on public.payment_methods to authenticated;
+
+
+-- Final production RLS init-plan adjustment from supabase/migrations/20261212055647_fix_plans_rls_initplan.sql
+drop policy if exists "Anyone can read active subscription plans" on public.plans;
+create policy "Anyone can read active subscription plans" on public.plans
+for select to anon, authenticated
+using (is_active or ((select auth.jwt())->'app_metadata'->>'role')='admin');
