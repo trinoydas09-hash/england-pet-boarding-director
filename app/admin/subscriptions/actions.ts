@@ -2,11 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 export async function manageSubscription(formData:FormData) {
- const supabase=await createSupabaseServerClient(); if(!supabase) redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser(); if(!user||user.app_metadata?.role!=="admin") redirect("/admin/login");
+ const {supabase,user}=await requireAdminAal2();
  const id=String(formData.get("subscription_id")??"").trim();
  const action=String(formData.get("action")??"").trim();
  const notes=String(formData.get("notes")??"").trim();
