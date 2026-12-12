@@ -54,7 +54,13 @@ export async function saveAdminBusiness(formData:FormData){
   updated_at:new Date().toISOString()
  };
  let listingId=id;
+ let previousVerification:string|null=null;
+ let previousEvidence:string|null=null;
  if(id){
+  const {data:previous,error:previousError}=await supabase.from("provider_listings").select("verification_status,licence_evidence_url").eq("id",id).maybeSingle();
+  if(previousError||!previous)redirect("/admin/businesses?error=not-found");
+  previousVerification=previous.verification_status;
+  previousEvidence=previous.licence_evidence_url;
   const {data,error}=await supabase.from("provider_listings").update(payload).eq("id",id).select("id").maybeSingle();
   if(error||!data)redirect("/admin/businesses/"+id+"/edit?error=save");
  }else{
@@ -70,25 +76,39 @@ export async function saveAdminBusiness(formData:FormData){
   const {error}=await supabase.from("provider_listing_photos").insert(v.gallery.map((photo_url,index)=>({listing_id:listingId,photo_url,sort_order:index+1,alt_text:v.business_name+" gallery photo"})));
   if(error)redirect("/admin/businesses/"+listingId+"/edit?error=photos");
  }
+ if(id){
+  const {error:eventError}=await supabase.from("provider_verification_events").insert({
+   listing_id:listingId,actor_user_id:user.id,previous_status:previousVerification??"pending",
+   new_status:"pending",evidence_reference:previousEvidence,notes:"Admin edited business information. Listing returned to draft and requires a fresh verification review."
+  });
+  if(eventError)redirect("/admin/businesses/"+listingId+"/edit?error=history");
+ }
  await supabase.from("audit_logs").insert({
   actor_user_id:user.id,action:id?"business.updated_requires_review":"business.created_as_draft",
   entity_type:"provider_listing",entity_id:listingId,
   details:{business_name:v.business_name,town:v.town,county:v.county,verification_reset:true}
  });
  revalidatePath("/admin");revalidatePath("/admin/businesses");revalidatePath("/admin/providers");
- revalidatePath("/search");revalidatePath("/sitemap.xml");revalidatePath("/providers/"+(id?"": ""));
+ revalidatePath("/search");revalidatePath("/sitemap.xml");
  redirect("/admin/businesses?updated=1");
 }
 export async function suspendAdminBusiness(formData:FormData){
  const {supabase,user}=await requireAdmin();
  const id=get(formData,"listing_id"),notes=get(formData,"notes");
  if(!id||notes.length<10||notes.length>3000)redirect("/admin/businesses?error=notes");
+ const {data:previous}=await supabase.from("provider_listings").select("verification_status,licence_evidence_url").eq("id",id).maybeSingle();
+ if(!previous)redirect("/admin/businesses?error=not-found");
  const {data,error}=await supabase.from("provider_listings").update({
   status:"suspended",is_verified:false,verification_status:"needs_review",
   verification_reviewed_at:new Date().toISOString(),verification_reviewed_by:user.id,
   verification_notes:notes,updated_at:new Date().toISOString()
  }).eq("id",id).select("id,slug,business_name").maybeSingle();
  if(error||!data)redirect("/admin/businesses?error=suspend");
+ const {error:eventError}=await supabase.from("provider_verification_events").insert({
+  listing_id:id,actor_user_id:user.id,previous_status:previous.verification_status,
+  new_status:"needs_review",evidence_reference:previous.licence_evidence_url,notes
+ });
+ if(eventError)redirect("/admin/businesses?error=history");
  await supabase.from("audit_logs").insert({actor_user_id:user.id,action:"business.suspended",entity_type:"provider_listing",entity_id:id,details:{business_name:data.business_name,notes}});
  revalidatePath("/admin");revalidatePath("/admin/businesses");revalidatePath("/search");revalidatePath("/providers/"+data.slug);
  redirect("/admin/businesses?updated=1");
