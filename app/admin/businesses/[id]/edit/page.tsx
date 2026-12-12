@@ -15,5 +15,5 @@ export default async function EditBusinessPage({params,searchParams}:{params:Pro
  return <main className="dashboard-page admin-page"><header className="directory-header"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link><Link href="/admin/businesses" className="back-home"><ArrowLeft size={14}/> Business management</Link></header>
  <div className="dashboard-wrap admin-wrap"><div className="dashboard-heading"><div><span className="eyebrow">BUSINESS RECORD</span><h1>Edit <em>business.</em></h1><p>Changes reset public verification and return the listing to draft review.</p></div><div className="dashboard-user"><span>Administrator</span><b>{user.email}</b><small><ShieldCheck size={13}/> Trusted access</small></div></div>
  {query.error&&<div className="dashboard-alert">Could not save changes: {query.error}. Check the fields and try again.</div>}
- <section className="dashboard-section"><BusinessForm business={{...data,photos:photos??[]}}/></section></div></main>;
+ <section className="dashboard-section"><BusinessForm userId={user.id} business={{...data,photos:photos??[]}}/></section></div></main>;
 }
