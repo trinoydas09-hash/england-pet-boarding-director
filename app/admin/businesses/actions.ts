@@ -72,6 +72,8 @@ export async function saveAdminBusiness(formData:FormData){
  if(id){
   await supabase.from("provider_listing_photos").delete().eq("listing_id",id);
  }
+ const {error:deletePhotosError}=await supabase.from("provider_listing_photos").delete().eq("listing_id",listingId);
+ if(deletePhotosError)redirect("/admin/businesses/"+listingId+"/edit?error=photos");
  if(v.gallery.length){
   const {error}=await supabase.from("provider_listing_photos").insert(v.gallery.map((photo_url,index)=>({listing_id:listingId,photo_url,sort_order:index+1,alt_text:v.business_name+" gallery photo"})));
   if(error)redirect("/admin/businesses/"+listingId+"/edit?error=photos");
