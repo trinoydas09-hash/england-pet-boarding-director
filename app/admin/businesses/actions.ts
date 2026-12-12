@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 const get=(form:FormData,key:string)=>String(form.get(key)??"").trim();
 const allowedPets=["Dogs","Cats","Other pets"];
@@ -31,11 +31,7 @@ function parse(form:FormData){
  if(price!==null&&(!Number.isFinite(price)||price<0||price>100000))return {error:"price" as const};
  return {value:{business_name,town,county,description,postcode_area,full_postcode,public_address,phone,contact_email,website_url,licence_number,licensing_council,licence_evidence_url,photo_url,gallery,facebook,instagram,pet_types,services,amenities,price,latitude,longitude}};
 }
-async function requireAdmin(){
- const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user||user.app_metadata?.role!=="admin")redirect("/admin/login");
- return {supabase,user};
-}
+async function requireAdmin(){ return requireAdminAal2(); }
 export async function saveAdminBusiness(formData:FormData){
  const {supabase,user}=await requireAdmin();
  const id=get(formData,"listing_id");
