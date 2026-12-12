@@ -1202,3 +1202,18 @@ end;
 $$;
 revoke all on function public.provider_create_invoice(uuid,uuid) from public, anon;
 grant execute on function public.provider_create_invoice(uuid,uuid) to authenticated;
+
+
+-- Admin gallery management from supabase/migrations/20261212061000_allow_admin_manage_business_gallery.sql
+-- Allow trusted administrators to maintain gallery photos during business moderation.
+drop policy if exists "Admins can add photos to any listing" on public.provider_listing_photos;
+create policy "Admins can add photos to any listing"
+on public.provider_listing_photos for insert to authenticated
+with check ((select auth.jwt())->'app_metadata'->>'role'='admin');
+
+drop policy if exists "Admins can delete photos from any listing" on public.provider_listing_photos;
+create policy "Admins can delete photos from any listing"
+on public.provider_listing_photos for delete to authenticated
+using ((select auth.jwt())->'app_metadata'->>'role'='admin');
+
+grant insert, delete on public.provider_listing_photos to authenticated;
