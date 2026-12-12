@@ -2,13 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 export async function reviewManualPayment(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/admin/login");
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user || user.app_metadata?.role !== "admin") redirect("/admin/login");
+  const { supabase, user } = await requireAdminAal2();
 
   const paymentId = String(formData.get("payment_id") ?? "").trim();
   const decision = String(formData.get("decision") ?? "").trim();
