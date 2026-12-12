@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 function clean(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value.trim() : "";
@@ -90,10 +91,7 @@ export async function signOutProvider() {
 }
 
 export async function reviewProviderListing(formData: FormData) {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/auth");
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user || user.app_metadata?.role !== "admin") redirect("/");
+  const { supabase, user } = await requireAdminAal2();
   const listingId = clean(formData.get("listing_id"));
   const decision = clean(formData.get("decision"));
   const notes = clean(formData.get("verification_notes"));
