@@ -37,9 +37,9 @@ type AdminParams = { q?: string; status?: string; updated?: string; error?: stri
 export default async function AdminPage({ searchParams }: { searchParams: Promise<AdminParams> }) {
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/auth");
+  if (!supabase) redirect("/admin/login");
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth");
+  if (!user) redirect("/admin/login");
   if (user.app_metadata?.role !== "admin") redirect("/");
 
   const { data, error } = await supabase.from("provider_listings")
