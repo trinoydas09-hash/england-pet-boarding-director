@@ -21,7 +21,22 @@ export async function savePaymentInstructions(formData:FormData) {
   updated_by:user.id,
   updated_at:new Date().toISOString()
  };
- if(payload.manual_enabled && !payload.bank_name && !payload.iban) redirect("/admin/payments/settings?error=details");
+ if (payload.manual_enabled) {
+  const hasUkAccount = Boolean(payload.sort_code && payload.account_number);
+  const hasIban = Boolean(payload.iban);
+  if (!payload.bank_name || !payload.account_name || (!hasUkAccount && !hasIban)) {
+    redirect("/admin/payments/settings?error=details");
+  }
+  if (payload.sort_code && !/^[0-9- ]{6,12}$/.test(payload.sort_code)) {
+    redirect("/admin/payments/settings?error=sort-code");
+  }
+  if (payload.account_number && !/^[0-9 ]{6,12}$/.test(payload.account_number)) {
+    redirect("/admin/payments/settings?error=account-number");
+  }
+  if (payload.iban && !/^[A-Za-z0-9 ]{15,34}$/.test(payload.iban)) {
+    redirect("/admin/payments/settings?error=iban");
+  }
+}
  const {error}=await supabase.from("payment_methods").update(payload).eq("id",true);
  if(error) redirect("/admin/payments/settings?error=save");
  await supabase.from("audit_logs").insert({
