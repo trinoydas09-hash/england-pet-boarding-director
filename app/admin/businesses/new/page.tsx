@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, PawPrint, ShieldCheck } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { BusinessForm } from "../business-form";
+import { BusinessForm } from "../../business-form";
 export const metadata={title:"Add business | PawStay Admin",robots:{index:false,follow:false}};
 export default async function NewBusinessPage({searchParams}:{searchParams:Promise<{error?:string}>}){
  const params=await searchParams;const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
