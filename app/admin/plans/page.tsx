@@ -21,8 +21,7 @@ function PlanForm({plan}:{plan?:Plan}) {
 }
 
 export default async function AdminPlansPage({searchParams}:{searchParams:Promise<{updated?:string;error?:string}>}) {
- const params=await searchParams; const supabase=await createSupabaseServerClient(); if(!supabase) redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/admin/login"); if(user.app_metadata?.role!=="admin") redirect("/");
+ const params=await searchParams; const { supabase, user } = await requireAdminAal2();
  const {data,error}=await supabase.from("plans").select("id,code,name,description,price_pence,billing_period,duration_days,listing_limit,is_featured,is_active,benefits,sort_order").order("sort_order");
  const plans=(data??[]) as Plan[];
  return <main className="dashboard-page admin-page"><header className="directory-header"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link><Link href="/admin" className="back-home"><ArrowLeft size={14}/> Admin overview</Link></header>
