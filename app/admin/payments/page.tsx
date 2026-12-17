@@ -15,9 +15,7 @@ type Payment = {
 
 export default async function AdminPaymentsPage({searchParams}:{searchParams:Promise<{status?:string;updated?:string;error?:string}>}) {
   const params=await searchParams;
-  const supabase=await createSupabaseServerClient(); if(!supabase) redirect("/admin/login");
-  const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/admin/login");
-  if(user.app_metadata?.role!=="admin") redirect("/");
+  const { supabase, user } = await requireAdminAal2();
   const [{data,error},{data:metricsData,error:metricsError}]=await Promise.all([
     supabase.from("payments").select("id,provider_id,invoice_id,amount_pence,currency,method,status,transaction_reference,proof_url,submitted_at,paid_at,review_notes,invoices(invoice_number,plan_name_snapshot,listing_id,provider_listings(business_name,town,county))").order("submitted_at",{ascending:false}).limit(100),
     supabase.rpc("admin_billing_metrics")
