@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound,redirect } from "next/navigation";
 import { ArrowLeft,PawPrint,ShieldCheck } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { BusinessForm } from "../../../business-form";
 export const metadata={title:"Edit business | PawStay Admin",robots:{index:false,follow:false}};
 export default async function EditBusinessPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string}>}){
- const {id}=await params;const query=await searchParams;const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user||user.app_metadata?.role!=="admin")redirect("/admin/login");
+ const {id}=await params;const query=await searchParams;const { supabase, user } = await requireAdminAal2();
  const [{data,error},{data:photos}]=await Promise.all([
   supabase.from("provider_listings").select("id,business_name,town,county,description,postcode_area,full_postcode,public_address,phone,contact_email,website_url,licence_number,licensing_council,licence_evidence_url,photo_url,latitude,longitude,price_from,pet_types,services,amenities,social_links").eq("id",id).maybeSingle(),
   supabase.from("provider_listing_photos").select("photo_url").eq("listing_id",id).order("sort_order")
