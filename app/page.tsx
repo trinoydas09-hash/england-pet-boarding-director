@@ -1,5 +1,6 @@
 import Image from "next/image";
-import HeroVideo from "./components/hero-video";\nimport { AdSlot } from "./components/ad-slot";
+import HeroVideo from "./components/hero-video";
+import { AdSlot } from "./components/ad-slot";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -116,7 +117,8 @@ export default function HomePage() {
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#explore">Explore stays</a>
           <a href="#how-it-works">How it works</a>
-          <a href="#locations">Locations</a>\n          <Link href="/blog">Pet care blog</Link>
+          <a href="#locations">Locations</a>
+          <Link href="/blog">Pet care blog</Link>
         </nav>
         <div className="header-actions">
           <Link className="owner-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></Link>
@@ -218,7 +220,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSlot placement="home_between_sections" />\n\n      <section className="lifestyle-section" aria-labelledby="lifestyle-heading">
+      <AdSlot placement="home_between_sections" />
+
+      <section className="lifestyle-section" aria-labelledby="lifestyle-heading">
         <div className="lifestyle-copy">
           <div className="eyebrow light">MORE THAN A PLACE TO STAY</div>
           <h2 id="lifestyle-heading">Peace of mind<br />for <em>pet people.</em></h2>
