@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, PawPrint, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { manageSubscription } from "./actions";
 
 export const metadata={title:"Subscriptions | PawStay Admin",robots:{index:false,follow:false}};
 type Plan={id:string;name:string;duration_days:number;price_pence:number;is_active:boolean};
 type Subscription={id:string;provider_id:string;listing_id:string;plan_id:string;status:string;starts_at:string|null;ends_at:string|null;created_at:string;provider_listings:{business_name:string;town:string;county:string}|null;plans:{name:string;price_pence:number;duration_days:number}|null};
 export default async function AdminSubscriptionsPage({searchParams}:{searchParams:Promise<{updated?:string;error?:string;status?:string}>}) {
- const params=await searchParams;const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/admin/login");if(user.app_metadata?.role!=="admin")redirect("/");
+ const params=await searchParams;const { supabase, user } = await requireAdminAal2();
  const [{data},{data:planData}]=await Promise.all([
   supabase.from("subscriptions").select("id,provider_id,listing_id,plan_id,status,starts_at,ends_at,created_at,provider_listings(business_name,town,county),plans(name,price_pence,duration_days)").order("created_at",{ascending:false}).limit(200),
   supabase.from("plans").select("id,name,duration_days,price_pence,is_active").order("sort_order")
