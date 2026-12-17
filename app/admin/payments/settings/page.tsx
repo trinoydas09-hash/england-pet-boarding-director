@@ -7,8 +7,7 @@ import { savePaymentInstructions } from "./actions";
 export const metadata={title:"Manual payment settings | PawStay Admin",robots:{index:false,follow:false}};
 type Settings={manual_enabled:boolean;bank_name:string|null;account_name:string|null;sort_code:string|null;account_number:string|null;iban:string|null;payment_reference_instructions:string;general_instructions:string};
 export default async function PaymentSettingsPage({searchParams}:{searchParams:Promise<{updated?:string;error?:string}>}) {
- const params=await searchParams; const supabase=await createSupabaseServerClient(); if(!supabase) redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/admin/login"); if(user.app_metadata?.role!=="admin") redirect("/");
+ const params=await searchParams; const { supabase, user } = await requireAdminAal2();
  const {data}=await supabase.from("payment_methods").select("manual_enabled,bank_name,account_name,sort_code,account_number,iban,payment_reference_instructions,general_instructions").eq("id",true).maybeSingle();
  const settings=(data??{}) as Settings;
  return <main className="dashboard-page admin-page"><header className="directory-header"><Link className="brand" href="/"><span className="brand-mark"><PawPrint size={19}/></span><span>pawstay<span className="brand-period">.</span></span></Link><Link href="/admin/payments" className="back-home"><ArrowLeft size={14}/> Payment management</Link></header>
