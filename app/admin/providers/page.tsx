@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft,Users,Building2,ShieldCheck,PawPrint } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 export const metadata={title:"Provider management | PawStay Admin",robots:{index:false,follow:false}};
 type Listing={id:string;owner_id:string;business_name:string;town:string;county:string;contact_email:string|null;status:string;verification_status:string;created_at:string;updated_at:string};
 export default async function AdminProvidersPage({searchParams}:{searchParams:Promise<{q?:string}>}){
- const params=await searchParams;const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user||user.app_metadata?.role!=="admin")redirect("/admin/login");
+ const params=await searchParams;const { supabase, user } = await requireAdminAal2();
  const {data,error}=await supabase.from("provider_listings").select("id,owner_id,business_name,town,county,contact_email,status,verification_status,created_at,updated_at").order("updated_at",{ascending:false}).limit(1000);
  const records=(data??[]) as Listing[];
  const map=new Map<string,{owner_id:string;listings:Listing[];emails:Set<string>;latest:string}>();
