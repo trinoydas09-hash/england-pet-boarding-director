@@ -1,5 +1,5 @@
 import Image from "next/image";
-import HeroVideo from "./components/hero-video";
+import HeroVideo from "./components/hero-video";\nimport { AdSlot } from "./components/ad-slot";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -116,7 +116,7 @@ export default function HomePage() {
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#explore">Explore stays</a>
           <a href="#how-it-works">How it works</a>
-          <a href="#locations">Locations</a>
+          <a href="#locations">Locations</a>\n          <Link href="/blog">Pet care blog</Link>
         </nav>
         <div className="header-actions">
           <Link className="owner-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></Link>
@@ -218,7 +218,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="lifestyle-section" aria-labelledby="lifestyle-heading">
+      <AdSlot placement="home_between_sections" />\n\n      <section className="lifestyle-section" aria-labelledby="lifestyle-heading">
         <div className="lifestyle-copy">
           <div className="eyebrow light">MORE THAN A PLACE TO STAY</div>
           <h2 id="lifestyle-heading">Peace of mind<br />for <em>pet people.</em></h2>
@@ -271,7 +271,7 @@ export default function HomePage() {
 
       <footer className="footer">
         <div className="footer-top"><Link className="brand footer-brand" href="/"><span className="brand-mark"><Heart size={18} fill="currentColor" /></span><span>pawstay<span className="brand-period">.</span></span></Link><p>A more thoughtful way to discover pet boarding across England.</p><a className="back-top" href="#">Back to top ↑</a></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} PawStay. All rights reserved.</span><span>Built with pets in mind <Heart size={13} fill="currentColor" /></span><span className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></span></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} PawStay. All rights reserved.</span><span>Built with pets in mind <Heart size={13} fill="currentColor" /></span><span className="footer-links"><Link href="/blog">Blog</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link></span></div>
       </footer>
     </main>
   );
