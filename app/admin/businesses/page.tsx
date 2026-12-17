@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft,Building2,PlusCircle,Search,ShieldCheck,PawPrint } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { suspendAdminBusiness } from "./actions";
 export const metadata={title:"Business management | PawStay Admin",robots:{index:false,follow:false}};
 type Business={id:string;owner_id:string;slug:string;business_name:string;town:string;county:string;contact_email:string|null;phone:string|null;status:string;verification_status:string;created_at:string;updated_at:string;services:string[];is_verified:boolean};
 export default async function AdminBusinessesPage({searchParams}:{searchParams:Promise<{q?:string;status?:string;owner?:string;updated?:string;error?:string}>}){
- const params=await searchParams;const supabase=await createSupabaseServerClient();if(!supabase)redirect("/admin/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user||user.app_metadata?.role!=="admin")redirect("/admin/login");
+ const params=await searchParams;const { supabase, user } = await requireAdminAal2();
  const {data,error}=await supabase.from("provider_listings").select("id,owner_id,slug,business_name,town,county,contact_email,phone,status,verification_status,created_at,updated_at,services,is_verified").order("updated_at",{ascending:false}).limit(500);
  const all=(data??[]) as Business[],q=(params.q??"").trim().toLowerCase(),owner=(params.owner??"").trim();
  const status=["all","draft","published","suspended"].includes(params.status??"")?params.status??"all":"all";
