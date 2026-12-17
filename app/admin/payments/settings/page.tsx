@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Landmark, PawPrint, Save, ShieldCheck } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { savePaymentInstructions } from "./actions";
 
 export const metadata={title:"Manual payment settings | PawStay Admin",robots:{index:false,follow:false}};
