@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Banknote, CheckCircle2, Clock3, CreditCard, PawPrint, ShieldCheck, XCircle } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { reviewManualPayment } from "./actions";
 
 export const metadata = { title: "Payments | PawStay Admin", robots: { index: false, follow: false } };
