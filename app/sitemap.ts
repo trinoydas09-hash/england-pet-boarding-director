@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return routes;
 
+  const { data: posts } = await supabase.from("blog_posts").select("slug, updated_at").eq("status", "published").order("published_at", { ascending: false });
   const { data, error } = await supabase
     .from("provider_listings")
     .select("slug, updated_at")
@@ -31,6 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .eq("verification_status", "verified")
     .order("updated_at", { ascending: false });
 
+  const blogRoutes = (posts ?? []).map((post) => ({ url: `${siteUrl}/blog/${encodeURIComponent(post.slug)}`, lastModified: post.updated_at ? new Date(post.updated_at) : now, changeFrequency: "monthly" as const, priority: 0.65 }));
+  routes.push({ url: `${siteUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.75 }, ...blogRoutes);
   if (error || !data) return routes;
 
   return [
