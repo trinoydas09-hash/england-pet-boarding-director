@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, Clock3, ExternalLink, Filter, PawPrint, Search, ShieldCheck, TrendingUp, XCircle } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { reviewProviderListing, reviewProviderClaimRequest, signOutProvider } from "@/app/actions";
 
 export const metadata = { title: "Admin Dashboard | PawStay", robots: { index: false, follow: false } };
@@ -36,11 +36,7 @@ type AdminParams = { q?: string; status?: string; updated?: string; error?: stri
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<AdminParams> }) {
   const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/admin/login");
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
-  if (user.app_metadata?.role !== "admin") redirect("/");
+  const { supabase, user } = await requireAdminAal2();
 
   const { data, error } = await supabase.from("provider_listings")
     .select("id,business_name,town,county,postcode_area,description,pet_types,services,status,is_verified,created_at,contact_email,website_url,price_from,latitude,longitude,photo_url,phone,full_postcode,licence_number,licensing_council,licence_evidence_url,verification_status,verification_reviewed_at,verification_notes")
