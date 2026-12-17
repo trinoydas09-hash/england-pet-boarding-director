@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, PawPrint, PlusCircle, Save, ShieldCheck } from "lucide-react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { savePlan } from "./actions";
 
 export const metadata={title:"Subscription plans | PawStay Admin",robots:{index:false,follow:false}};
