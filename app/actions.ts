@@ -91,51 +91,24 @@ export async function signOutProvider() {
 }
 
 export async function reviewProviderListing(formData: FormData) {
-  const { supabase, user } = await requireAdminAal2();
+  const { supabase } = await requireAdminAal2();
   const listingId = clean(formData.get("listing_id"));
   const decision = clean(formData.get("decision"));
   const notes = clean(formData.get("verification_notes"));
   const confirmed = formData.get("review_confirmed") === "on";
   if (!listingId || !["verify", "reject", "needs_review", "suspend"].includes(decision)) redirect("/admin?error=invalid");
-  if (!confirmed || notes.length < 10) redirect("/admin?error=review-evidence");
+  if (!confirmed || notes.length < 10 || notes.length > 3000) redirect("/admin?error=review-evidence");
 
-  const { data: listing, error: listingError } = await supabase.from("provider_listings")
-    .select("id,verification_status,services,licence_number,licensing_council,licence_evidence_url")
-    .eq("id", listingId).maybeSingle();
-  if (listingError || !listing) redirect("/admin?error=review");
-
-  const licenceRequired = (listing.services ?? []).some((service: string) =>
-    ["Kennels", "Home boarding", "Cattery", "Pet hotel", "Dog boarding", "Cat boarding"].includes(service)
-  );
-  if (decision === "verify" && licenceRequired &&
-    (!listing.licence_number || !listing.licensing_council || !listing.licence_evidence_url)) {
-    redirect("/admin?error=licence-evidence");
-  }
-
-  const nextStatus = decision === "verify" ? "verified" : decision === "reject" ? "rejected" : "needs_review";
-  const listingStatus = decision === "verify" ? "published" : decision === "suspend" || decision === "reject" ? "suspended" : "draft";
-  const { error } = await supabase.from("provider_listings").update({
-    status: listingStatus,
-    is_verified: decision === "verify",
-    verification_status: nextStatus,
-    verification_reviewed_at: new Date().toISOString(),
-    verification_reviewed_by: user.id,
-    verification_notes: notes,
-    licence_checked_at: decision === "verify" && licenceRequired ? new Date().toISOString() : null,
-  }).eq("id", listingId);
+  const { error } = await supabase.rpc("admin_review_provider_listing", {
+    p_listing_id: listingId,
+    p_decision: decision,
+    p_notes: notes,
+  });
   if (error) redirect("/admin?error=review");
 
-  const { error: eventError } = await supabase.from("provider_verification_events").insert({
-    listing_id: listingId,
-    actor_user_id: user.id,
-    previous_status: listing.verification_status,
-    new_status: nextStatus,
-    evidence_reference: listing.licence_evidence_url,
-    notes,
-  });
-  if (eventError) redirect("/admin?error=history");
-
   revalidatePath("/admin");
+  revalidatePath("/admin/businesses");
+  revalidatePath("/admin/providers");
   revalidatePath("/search");
   revalidatePath("/providers", "layout");
   redirect("/admin?updated=1");
@@ -273,24 +246,25 @@ export async function createProviderClaimRequest(formData: FormData) {
 
 
 export async function reviewProviderClaimRequest(formData: FormData) {
-  const { supabase, user } = await requireAdminAal2();
+  const { supabase } = await requireAdminAal2();
   const claimId = clean(formData.get("claim_id"));
   const decision = clean(formData.get("decision"));
   const notes = clean(formData.get("review_notes"));
-  if (!claimId || !["approved", "rejected", "needs_review"].includes(decision) || notes.length < 5) redirect("/admin?error=claim-review");
-  const { data: claim, error: claimError } = await supabase.from("provider_claim_requests")
-    .select("id,listing_id,claimant_user_id,status").eq("id", claimId).maybeSingle();
-  if (claimError || !claim) redirect("/admin?error=claim-review");
-  const { error: updateClaimError } = await supabase.from("provider_claim_requests").update({
-    status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString(), review_notes: notes,
-  }).eq("id", claimId);
-  if (updateClaimError) redirect("/admin?error=claim-review");
-  if (decision === "approved") {
-    const { error: transferError } = await supabase.from("provider_listings")
-      .update({ owner_id: claim.claimant_user_id }).eq("id", claim.listing_id);
-    if (transferError) redirect("/admin?error=claim-transfer");
+  if (!claimId || !["approved", "rejected", "needs_review"].includes(decision) || notes.length < 5 || notes.length > 3000) {
+    redirect("/admin?error=claim-review");
   }
+
+  const { error } = await supabase.rpc("admin_review_provider_claim", {
+    p_claim_id: claimId,
+    p_decision: decision,
+    p_notes: notes,
+  });
+  if (error) redirect("/admin?error=claim-review");
+
   revalidatePath("/admin");
+  revalidatePath("/admin/businesses");
+  revalidatePath("/admin/providers");
   revalidatePath("/dashboard");
+  revalidatePath("/search");
   redirect("/admin?updated=1");
 }
