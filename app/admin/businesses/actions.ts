@@ -23,8 +23,8 @@ function parse(form:FormData){
  const amenities=get(form,"amenities").split(",").map(v=>v.trim()).filter(Boolean).slice(0,12);
  const priceRaw=get(form,"price_from"),price=priceRaw?Number(priceRaw):null;
  const latRaw=get(form,"latitude"),lngRaw=get(form,"longitude"),latitude=latRaw?Number(latRaw):null,longitude=lngRaw?Number(lngRaw):null;
- if(business_name.length<2||business_name.length>160||!town||!county||!pet_types.length||!services.length) return {error:"required" as const};
- if(description.length>5000||town.length>100||county.length>100||postcode_area.length>12||full_postcode.length>16||public_address.length>300||phone.length>40||contact_email.length>254||licence_number.length>120||licensing_council.length>160) return {error:"length" as const};
+ if(business_name.length<2||business_name.length>120||!town||!county||!pet_types.length||!services.length) return {error:"required" as const};
+ if(description.length>5000||town.length>100||county.length>100||postcode_area.length>8||full_postcode.length>16||public_address.length>300||phone.length>40||contact_email.length>254||licence_number.length>120||licensing_council.length>160) return {error:"length" as const};
  if(contact_email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact_email))return {error:"email" as const};
  if([website_url,licence_evidence_url,photo_url,facebook,instagram,...gallery].some(v=>!validUrl(v)))return {error:"url" as const};
  if((latRaw&&!lngRaw)||(!latRaw&&lngRaw)||(latitude!==null&&(!Number.isFinite(latitude)||latitude<49.8||latitude>55.9))||(longitude!==null&&(!Number.isFinite(longitude)||longitude< -6.5||longitude>2.1)))return {error:"coordinates" as const};
