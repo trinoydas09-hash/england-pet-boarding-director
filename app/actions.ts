@@ -51,7 +51,7 @@ export async function createProviderListing(formData: FormData) {
   const priceRaw = clean(formData.get("price_from"));
   const price = priceRaw ? Number(priceRaw) : null;
 
-  if (businessName.length < 2 || town.length < 1 || county.length < 1 || !petTypes.length || !services.length) {
+  if (businessName.length < 2 || businessName.length > 120 || town.length < 1 || town.length > 100 || county.length < 1 || county.length > 100 || postcodeArea.length > 8 || description.length > 5000 || !petTypes.length || !services.length) {
     redirect("/dashboard?error=required");
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect("/dashboard?error=coordinates");
@@ -154,7 +154,7 @@ export async function updateProviderListing(formData: FormData) {
   const price = priceRaw ? Number(priceRaw) : null;
 
   if (!listingId) redirect("/dashboard?error=not-editable");
-  if (businessName.length < 2 || town.length < 1 || county.length < 1 || !petTypes.length || !services.length) {
+  if (businessName.length < 2 || businessName.length > 120 || town.length < 1 || town.length > 100 || county.length < 1 || county.length > 100 || postcodeArea.length > 8 || description.length > 5000 || !petTypes.length || !services.length) {
     redirect(`/dashboard/listings/${listingId}/edit?error=required`);
   }
   if ((latitudeRaw && !longitudeRaw) || (!latitudeRaw && longitudeRaw) || (latitude !== null && (!Number.isFinite(latitude) || latitude < 49.8 || latitude > 55.9)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -6.5 || longitude > 2.1))) redirect(`/dashboard/listings/${listingId}/edit?error=coordinates`);
