@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
   else if (sort === "town") query = query.order("town", { ascending: true });
   else query = query.order("business_name", { ascending: true });
 
+  query = query.order("id", { ascending: true });
   const from = (page - 1) * pageSize;
   const { data, error, count } = await query.range(from, from + pageSize - 1);
   if (error) return NextResponse.json({ listings: [], totalCount: 0, error: "Unable to load verified search results." }, { status: 503 });
