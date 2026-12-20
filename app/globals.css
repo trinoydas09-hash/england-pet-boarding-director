@@ -826,3 +826,14 @@ button,input,select{font:inherit}
  .simple-content-inner section h2{font-size:21px}
  .simple-content-inner section p,.simple-note{font-size:12px}
 }
+
+
+/* Mobile viewport width safeguard: prevent a narrow page canvas and sideways overflow. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body>main,main{width:100%;max-width:100%;min-width:0}
+.hero.hero-cinematic{width:100%;max-width:100%;min-width:0}
+.hero-cinematic .hero-video-layer,.hero-cinematic .hero-video-overlay{width:100%;max-width:100%}
+@media(max-width:760px){
+  .hero.hero-cinematic{margin:0;padding-left:6%;padding-right:6%}
+  .hero-cinematic .site-header,.hero-cinematic .announcement{right:0;max-width:100%}
+}
