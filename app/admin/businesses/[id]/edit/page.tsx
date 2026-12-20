@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound,redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft,PawPrint,ShieldCheck } from "lucide-react";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { BusinessForm } from "../../../business-form";
