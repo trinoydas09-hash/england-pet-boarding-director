@@ -115,15 +115,27 @@ export default function HomePage() {
           <span>pawstay<span className="brand-period">.</span></span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#explore">Explore stays</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#locations">Locations</a>
-          <Link href="/blog">Pet care blog</Link>
+          <Link href="/">Home</Link>
+          <Link href="/search">Find Boarding</Link>
+          <Link href="/blog">Blog</Link>
+          <Link href="/about">About Us</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/privacy">Privacy Policy</Link>
         </nav>
         <div className="header-actions">
           <Link className="owner-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></Link>
           <a className="header-cta" href="#search">Find a stay <ArrowRight size={15} /></a>
-          <button className="mobile-menu" aria-label="Open menu"><Menu size={22} /></button>
+          <details className="mobile-nav">
+            <summary aria-label="Open navigation menu"><Menu size={22} /><span>Menu</span></summary>
+            <nav aria-label="Mobile navigation">
+              <Link href="/">Home</Link>
+              <Link href="/search">Find Boarding</Link>
+              <Link href="/blog">Blog</Link>
+              <Link href="/about">About Us</Link>
+              <Link href="/contact">Contact</Link>
+              <Link href="/privacy">Privacy Policy</Link>
+            </nav>
+          </details>
         </div>
       </header>
 
