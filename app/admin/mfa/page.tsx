@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ShieldCheck, KeyRound, LoaderCircle } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -125,7 +126,7 @@ export default function AdminMfaPage() {
           {loading ? <p><LoaderCircle size={15}/> Preparing secure verification…</p> : mode === "setup" ? (
             <>
               <p>Scan this QR code using Google Authenticator, Microsoft Authenticator, or another TOTP app. Keep the setup key private.</p>
-              {qrCode && <div style={{display:"grid",placeItems:"center",padding:14,background:"#f7f7f2",margin:"14px 0"}}><img src={qrCode} alt="Authenticator setup QR code" width={210} height={210}/></div>}
+              {qrCode && <div style={{display:"grid",placeItems:"center",padding:14,background:"#f7f7f2",margin:"14px 0"}}><Image src={qrCode} alt="Authenticator setup QR code" width={210} height={210} unoptimized/></div>}
               <label className="auth-field"><span>MANUAL SETUP KEY</span><div><input readOnly value={secret} onFocus={(event)=>event.currentTarget.select()}/></div></label>
               <p>After adding PawStay to your authenticator app, enter the 6-digit code below to finish setup.</p>
             </>
