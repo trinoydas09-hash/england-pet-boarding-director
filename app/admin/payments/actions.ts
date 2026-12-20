@@ -1,11 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 
 export async function reviewManualPayment(formData: FormData) {
-  const { supabase, user } = await requireAdminAal2();
+  const { supabase } = await requireAdminAal2();
 
   const paymentId = String(formData.get("payment_id") ?? "").trim();
   const decision = String(formData.get("decision") ?? "").trim();
