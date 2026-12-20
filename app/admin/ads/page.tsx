@@ -1,4 +1,4 @@
-import Link from "next/link";import {redirect} from "next/navigation";import {requireAdminAal2} from "@/lib/supabase/admin";import {saveAdCampaign,setAdStatus,deleteAdCampaign} from "@/app/admin/content-actions";
+import Link from "next/link"import {requireAdminAal2} from "@/lib/supabase/admin";import {saveAdCampaign,setAdStatus,deleteAdCampaign} from "@/app/admin/content-actions";
 export const metadata={title:"Ad manager | PawStay Admin",robots:{index:false,follow:false}};
 type AdRow={id:string;campaign_name:string;advertiser_name:string;destination_url:string;placement:string;status:string;starts_at:string|null;ends_at:string|null};
 const slots=[["home_hero","Homepage hero"],["home_between_sections","Homepage section"],["directory_sidebar","Directory sidebar"],["search_results","Search results"],["blog_sidebar","Blog sidebar"],["blog_inline","Inside blog article"],["site_footer","Site footer"]];
