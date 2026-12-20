@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft,Users,Building2,ShieldCheck,PawPrint } from "lucide-react";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 export const metadata={title:"Provider management | PawStay Admin",robots:{index:false,follow:false}};
