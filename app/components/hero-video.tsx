@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const VIDEO_URL = "https://www.pexels.com/download/video/11920071/";
+const VIDEO_URL = "https://res.cloudinary.com/demo/video/upload/dog.mp4";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,31 +12,30 @@ export default function HeroVideo() {
     if (!video) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed = false;
 
-    const syncPlayback = () => {
-      if (reduceMotion.matches) {
-        video.pause();
-        return;
+    const startPlayback = async () => {
+      if (reduceMotion.matches || disposed) return;
+      try {
+        if (video.src !== VIDEO_URL) {
+          video.src = VIDEO_URL;
+          video.load();
+        }
+        await video.play();
+      } catch {
+        // The poster remains visible if autoplay is restricted.
       }
-
-      if (video.getAttribute("src") !== VIDEO_URL) {
-        video.src = VIDEO_URL;
-        video.load();
-      }
-
-      // Muted + playsInline allows autoplay on most mobile browsers.
-      void video.play().catch(() => {
-        // Keep the poster visible if the browser or network blocks autoplay.
-      });
     };
 
-    syncPlayback();
-    reduceMotion.addEventListener("change", syncPlayback);
+    void startPlayback();
+    reduceMotion.addEventListener("change", startPlayback);
 
     return () => {
-      reduceMotion.removeEventListener("change", syncPlayback);
+      disposed = true;
+      reduceMotion.removeEventListener("change", startPlayback);
       video.pause();
       video.removeAttribute("src");
+      video.load();
     };
   }, []);
 
@@ -55,7 +54,7 @@ export default function HeroVideo() {
         loop
         playsInline
         autoPlay
-        preload="metadata"
+        preload="auto"
         poster="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=2000&q=85"
         aria-hidden="true"
       />
