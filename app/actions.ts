@@ -272,3 +272,35 @@ export async function reviewProviderClaimRequest(formData: FormData) {
   revalidatePath("/search");
   redirect("/admin?updated=1");
 }
+
+
+export async function updateProviderWebsite(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/auth?message=configuration");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth");
+
+  const listingId = clean(formData.get("listing_id"));
+  const websiteUrl = clean(formData.get("website_url"));
+  if (!listingId) redirect("/dashboard?error=website");
+  if (websiteUrl) {
+    try {
+      const parsed = new URL(websiteUrl);
+      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid URL");
+    } catch {
+      redirect(`/dashboard/listings/${listingId}/website?error=url`);
+    }
+  }
+
+  const { data: hasPaidWebsite } = await supabase.rpc("listing_has_active_paid_plan", { p_listing_id: listingId });
+  if (!hasPaidWebsite) redirect(`/dashboard/listings/${listingId}/website?error=paid-plan`);
+
+  const { data, error } = await supabase.from("provider_listings")
+    .update({ website_url: websiteUrl || null, updated_at: new Date().toISOString() })
+    .eq("id", listingId).eq("owner_id", user.id).select("slug").maybeSingle();
+  if (error || !data) redirect(`/dashboard/listings/${listingId}/website?error=save`);
+
+  revalidatePath("/dashboard");
+  revalidatePath("/providers/" + data.slug);
+  redirect(`/dashboard/listings/${listingId}/website?updated=1`);
+}
