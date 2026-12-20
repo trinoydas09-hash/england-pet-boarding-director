@@ -68,6 +68,7 @@ export default async function DashboardPage({
               <div className="dashboard-listing-icon"><PawPrint size={22}/></div>
               <div className="dashboard-listing-copy"><h3>{listing.business_name}</h3><p>{listing.town}, {listing.county}</p><small>Submitted {new Date(listing.created_at).toLocaleDateString("en-GB")}</small></div>
               <span className={`listing-status ${listing.status}`}>{listing.verification_status === "verified" && listing.status === "published" ? "Verified & published" : listing.verification_status === "rejected" ? "Rejected" : listing.verification_status === "needs_review" ? "Needs review" : "Pending verification"}</span>
+              <Link href={`/dashboard/listings/${listing.id}/website`} className="listing-view">Manage website <ArrowUpRight size={14}/></Link>
               {listing.status === "draft" && !listing.is_verified && <Link href={`/dashboard/listings/${listing.id}/edit`} className="listing-view"><Edit3 size={13}/> Edit draft</Link>}
               {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View listing <ArrowUpRight size={14}/></Link>}
               {listing.status === "suspended" && <span className="owner-listing-note">Contact PawStay support for review.</span>}
