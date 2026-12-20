@@ -29,8 +29,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProviderProfilePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function ProviderProfilePage({ params, searchParams }: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ enquiry?: string; claim?: string; error?: string }>;
+}) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const provider = await getDirectoryProvider(slug);
   if (!provider) notFound();
 
@@ -56,6 +59,10 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
         </div>
       </section>
 
+      {query.enquiry === "sent" && <p className="directory-feedback success" role="status">Your enquiry has been sent to this provider.</p>}
+      {query.error === "enquiry" && <p className="directory-feedback" role="alert">We could not send your enquiry. Please check the details and try again.</p>}
+      {query.claim === "submitted" && <p className="directory-feedback success" role="status">Your business claim request has been submitted for review.</p>}
+      {query.claim === "failed" && <p className="directory-feedback" role="alert">Your claim request could not be submitted. Please try again.</p>}
       <section className="profile-content">
         <div className="profile-main">
           {provider.sample && <div className="profile-warning"><ShieldCheck size={18}/><div><b>Demonstration profile only.</b><p>This is fictional preview content, not a real provider. It is not searchable and cannot receive enquiries.</p></div></div>}
