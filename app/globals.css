@@ -800,9 +800,14 @@ button,input,select{font:inherit}
   .site-header{height:70px;padding:0 5%}
   .desktop-nav{display:none}
   .mobile-nav{display:block}
-  .header-actions{gap:12px}
-  .owner-link{display:none}
-  .header-cta{padding:11px 12px;font-size:10px}
+  .header-actions{gap:9px}
+  .owner-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-height:42px;padding:0 10px;border-radius:7px;
+    background:var(--green);color:#fff;font-size:10px;font-weight:700;
+    white-space:nowrap;
+  }
+  .header-cta{display:none}
 }
 
 
@@ -865,4 +870,15 @@ body>main,main{width:100%;max-width:100%;min-width:0}
   }
   .hero-cinematic .mobile-nav nav a:last-child{border-bottom:0}
   .hero-cinematic .mobile-nav nav a:hover{background:#f1f3ec;border-radius:7px}
+}
+
+
+/* Make the business listing route easy to find in the mobile menu. */
+@media(max-width:760px){
+  .hero-cinematic .mobile-nav nav a.mobile-business-link{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:5px;padding:12px 13px;min-height:46px;
+    background:#29483c;color:#fff;border-radius:8px;
+    font-weight:700;border-bottom:0;
+  }
 }
