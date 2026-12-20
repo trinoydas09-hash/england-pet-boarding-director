@@ -780,3 +780,27 @@ button,input,select{font:inherit}
 .photo-uploader-gallery button{border:0;background:transparent;color:#8a4c42;font-size:11px;cursor:pointer}
 .photo-uploader-error{margin:0;color:#a13f34;font-size:12px}
 @media(max-width:600px){.photo-uploader{padding:13px}.photo-uploader-controls{display:grid}.photo-upload-control{width:100%}}
+
+
+/* Main navigation: compact dropdown for mobile */
+.mobile-nav{display:none;position:relative}
+.mobile-nav summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--green);font-size:11px;font-weight:600}
+.mobile-nav summary::-webkit-details-marker{display:none}
+.mobile-nav nav{position:absolute;right:0;top:calc(100% + 14px);z-index:50;display:grid;min-width:190px;padding:8px;background:#fffefa;border:1px solid #e7e7df;box-shadow:0 14px 35px #20352d20}
+.mobile-nav nav a{padding:12px 13px;color:#40584a;font-size:12px;border-bottom:1px solid #f0f0e9}
+.mobile-nav nav a:last-child{border-bottom:0}
+.mobile-nav nav a:hover{background:#f5f5ee}
+@media(max-width:1100px){
+  .site-header{padding-left:4%;padding-right:4%}
+  .desktop-nav{gap:18px;margin-left:18px}
+  .desktop-nav a{font-size:11px}
+  .header-actions{gap:14px}
+}
+@media(max-width:760px){
+  .site-header{height:70px;padding:0 5%}
+  .desktop-nav{display:none}
+  .mobile-nav{display:block}
+  .header-actions{gap:12px}
+  .owner-link{display:none}
+  .header-cta{padding:11px 12px;font-size:10px}
+}
