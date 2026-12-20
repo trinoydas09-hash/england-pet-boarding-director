@@ -1,3 +1,5 @@
+export const metadata = { alternates: { canonical: "/" } };
+
 import Image from "next/image";
 import HeroVideo from "./components/hero-video";
 import { AdSlot } from "./components/ad-slot";
