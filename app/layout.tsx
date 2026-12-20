@@ -12,9 +12,6 @@ export const metadata: Metadata = {
   description:
     "Discover pet boarding options across England. Explore dog boarding, cat boarding and home boarding services, and connect directly with providers.",
   applicationName: "PawStay",
-  alternates: {
-    canonical: "/"
-  },
   openGraph: {
     type: "website",
     locale: "en_GB",
