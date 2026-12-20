@@ -12,30 +12,29 @@ export default function HeroVideo() {
     if (!video) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 761px)");
 
     const syncPlayback = () => {
-      if (reduceMotion.matches || !desktop.matches) {
+      if (reduceMotion.matches) {
         video.pause();
-        video.removeAttribute("src");
-        video.load();
         return;
       }
+
       if (video.getAttribute("src") !== VIDEO_URL) {
         video.src = VIDEO_URL;
         video.load();
       }
+
+      // Muted + playsInline allows autoplay on most mobile browsers.
       void video.play().catch(() => {
-        // Poster remains visible when autoplay is unavailable.
+        // Keep the poster visible if the browser or network blocks autoplay.
       });
     };
 
     syncPlayback();
     reduceMotion.addEventListener("change", syncPlayback);
-    desktop.addEventListener("change", syncPlayback);
+
     return () => {
       reduceMotion.removeEventListener("change", syncPlayback);
-      desktop.removeEventListener("change", syncPlayback);
       video.pause();
       video.removeAttribute("src");
     };
@@ -43,14 +42,20 @@ export default function HeroVideo() {
 
   return (
     <div className="hero-video-layer" aria-hidden="true">
-      <div className="hero-video-poster" style={{ backgroundImage: "url(https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=2000&q=85)" }} />
+      <div
+        className="hero-video-poster"
+        style={{
+          backgroundImage:
+            "url(https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=2000&q=85)",
+        }}
+      />
       <video
         ref={videoRef}
         muted
         loop
         playsInline
         autoPlay
-        preload="none"
+        preload="metadata"
         poster="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=2000&q=85"
         aria-hidden="true"
       />
