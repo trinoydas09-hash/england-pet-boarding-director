@@ -252,6 +252,8 @@ export async function getDirectoryProvider(slug: string): Promise<Provider | und
       .maybeSingle();
     if (!error && data) {
       const provider = mapDatabaseProvider(data as Record<string, unknown>);
+      const { data: hasPaidWebsite } = await supabase.rpc("listing_has_active_paid_plan", { p_listing_id: data.id });
+      if (!hasPaidWebsite) provider.website = null;
       const { data: photos } = await supabase.from("provider_listing_photos")
         .select("id,photo_url,alt_text").eq("listing_id", data.id).order("sort_order");
       provider.photos = [
