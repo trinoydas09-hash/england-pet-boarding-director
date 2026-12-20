@@ -27,6 +27,7 @@ export default async function EditListingPage({ params, searchParams }: {
     .eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!data || data.status !== "draft" || data.is_verified) notFound();
   const listing = data as Listing;
+  const { data: hasPaidWebsite } = await supabase.rpc("listing_has_active_paid_plan", { p_listing_id: id });
   const { data: galleryPhotos } = await supabase.from("provider_listing_photos").select("photo_url").eq("listing_id", id).order("sort_order");
 
   return (
@@ -37,7 +38,7 @@ export default async function EditListingPage({ params, searchParams }: {
       </header>
       <div className="dashboard-wrap edit-listing-wrap">
         <div className="dashboard-heading"><div><span className="eyebrow">OWNER WORKSPACE</span><h1>Edit your <em>draft.</em></h1><p>Keep your business details accurate before the PawStay review.</p></div></div>
-        {query.error && <div className="dashboard-alert">{query.error === "required" ? "Complete all required fields and select at least one pet type and service." : query.error === "price" ? "Enter a valid starting price." : query.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : query.error === "photo" || query.error === "url" ? "Enter valid http or https URLs." : query.error === "email" ? "Enter a valid contact email." : "This draft could not be updated. Please try again."}</div>}
+        {query.error && <div className="dashboard-alert">{query.error === "required" ? "Complete all required fields and select at least one pet type and service." : query.error === "price" ? "Enter a valid starting price." : query.error === "coordinates" ? "Enter both valid England coordinates, or leave both blank." : query.error === "photo" || query.error === "url" ? "Enter valid http or https URLs." : query.error === "email" ? "Enter a valid contact email." : query.error === "paid-plan" ? "An active paid plan is required to add an official website link. View plans in Billing." : "This draft could not be updated. Please try again."}</div>}
         <section className="dashboard-section">
           <form action={updateProviderListing} className="listing-form">
             <input type="hidden" name="listing_id" value={listing.id}/>
@@ -46,7 +47,7 @@ export default async function EditListingPage({ params, searchParams }: {
             <label>Business description<textarea name="description" rows={5} maxLength={5000} defaultValue={listing.description ?? ""}/></label>
             <label>Full business address<input name="public_address" maxLength={250} defaultValue={listing.public_address ?? ""}/></label>
             <div className="listing-form-row"><label>Full postcode<input name="full_postcode" maxLength={10} defaultValue={listing.full_postcode ?? ""}/></label><label>Business phone<input name="phone" type="tel" maxLength={40} defaultValue={listing.phone ?? ""}/></label><label>Contact email<input name="contact_email" type="email" maxLength={254} defaultValue={listing.contact_email ?? ""}/></label></div>
-            <div className="listing-form-row"><label>Website URL<input name="website_url" type="url" defaultValue={listing.website_url ?? ""}/></label><label>Facebook URL<input name="facebook_url" type="url" defaultValue={listing.social_links?.Facebook ?? ""}/></label><label>Instagram URL<input name="instagram_url" type="url" defaultValue={listing.social_links?.Instagram ?? ""}/></label></div>
+            <div className="listing-form-row">{hasPaidWebsite ? <label>Official Website URL<input name="website_url" type="url" placeholder="https://example.co.uk" defaultValue={listing.website_url ?? ""}/></label> : <p className="billing-footnote">Official website links are a paid-plan benefit. <Link href="/dashboard/billing">View plans & billing</Link>.</p>}<label>Facebook URL<input name="facebook_url" type="url" defaultValue={listing.social_links?.Facebook ?? ""}/></label><label>Instagram URL<input name="instagram_url" type="url" defaultValue={listing.social_links?.Instagram ?? ""}/></label></div>
             <div className="listing-form-row"><label>Licence number (if applicable)<input name="licence_number" maxLength={100} defaultValue={listing.licence_number ?? ""}/></label><label>Licensing council<input name="licensing_council" maxLength={160} defaultValue={listing.licensing_council ?? ""}/></label></div>
             <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" defaultValue={listing.licence_evidence_url ?? ""}/></label>
 
