@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const VIDEO_URL = "https://res.cloudinary.com/demo/video/upload/dog.mp4";
+const VIDEO_URL = "https://www.pexels.com/download/video/11920071/";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -14,25 +14,30 @@ export default function HeroVideo() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
 
-    const startPlayback = async () => {
-      if (reduceMotion.matches || disposed) return;
+    const syncPlayback = async () => {
+      if (reduceMotion.matches || disposed) {
+        video.pause();
+        return;
+      }
+
+      if (video.getAttribute("src") !== VIDEO_URL) {
+        video.src = VIDEO_URL;
+        video.load();
+      }
+
       try {
-        if (video.src !== VIDEO_URL) {
-          video.src = VIDEO_URL;
-          video.load();
-        }
         await video.play();
       } catch {
-        // The poster remains visible if autoplay is restricted.
+        // Keep the original poster visible if the browser blocks autoplay.
       }
     };
 
-    void startPlayback();
-    reduceMotion.addEventListener("change", startPlayback);
+    void syncPlayback();
+    reduceMotion.addEventListener("change", syncPlayback);
 
     return () => {
       disposed = true;
-      reduceMotion.removeEventListener("change", startPlayback);
+      reduceMotion.removeEventListener("change", syncPlayback);
       video.pause();
       video.removeAttribute("src");
       video.load();
