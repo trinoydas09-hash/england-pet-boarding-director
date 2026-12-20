@@ -88,7 +88,8 @@ export default async function DashboardPage({
             <label>Business description<textarea name="description" rows={4} maxLength={5000} placeholder="Tell pet owners about your boarding service, facilities and approach to care."/></label>
             <label>Full business address<input name="public_address" maxLength={250} placeholder="Street address (public listing)"/></label>
             <div className="listing-form-row"><label>Full postcode<input name="full_postcode" maxLength={10} placeholder="e.g. BS1 1AA"/></label><label>Business phone<input name="phone" type="tel" maxLength={40}/></label><label>Contact email<input name="contact_email" type="email" maxLength={254}/></label></div>
-            <div className="listing-form-row"><label>Website URL<input name="website_url" type="url" placeholder="https://…"/></label><label>Facebook URL<input name="facebook_url" type="url" placeholder="https://…"/></label><label>Instagram URL<input name="instagram_url" type="url" placeholder="https://…"/></label></div>
+            <div className="listing-form-row"><label>Facebook URL<input name="facebook_url" type="url" placeholder="https://…"/></label><label>Instagram URL<input name="instagram_url" type="url" placeholder="https://…"/></label></div>
+            <p className="billing-footnote">Official website links are available after your listing has an active paid plan. <Link href="/dashboard/billing">View plans</Link>.</p>
             <div className="listing-form-row"><label>Licence number (if applicable)<input name="licence_number" maxLength={100}/></label><label>Licensing council<input name="licensing_council" maxLength={160} placeholder="Local authority"/></label></div>
             <label>Licence evidence link (if applicable)<input name="licence_evidence_url" type="url" placeholder="Link to council licence or supporting evidence"/></label>
 
