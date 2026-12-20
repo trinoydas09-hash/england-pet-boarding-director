@@ -66,7 +66,7 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
             <p><MapPin size={15}/>{provider.address || [provider.town,provider.county].filter(Boolean).join(", ")}{provider.fullPostcode ? `, ${provider.fullPostcode}` : ""}</p>
             {provider.phone && <a href={`tel:${provider.phone}`}><Phone size={15}/>{provider.phone}</a>}
             {provider.email && <a href={`mailto:${provider.email}`}><Mail size={15}/>{provider.email}</a>}
-            {provider.website && safeExternalUrl(provider.website) && <a href={safeExternalUrl(provider.website)!} target="_blank" rel="noreferrer"><Globe size={15}/>Website <ExternalLink size={12}/></a>}
+            {provider.website && safeExternalUrl(provider.website) && <a href={safeExternalUrl(provider.website)!} target="_blank" rel="noopener noreferrer"><Globe size={15}/>Visit Official Website <ExternalLink size={12}/></a>}
             {socials.map(([network,url])=><a key={network} href={safeExternalUrl(url)!} target="_blank" rel="noreferrer"><ExternalLink size={13}/>{network}</a>)}
           </div></div>
           <div className="profile-panel"><span className="eyebrow">LICENCE INFORMATION</span><h2>Licensing details</h2>
