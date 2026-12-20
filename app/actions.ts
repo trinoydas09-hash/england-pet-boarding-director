@@ -209,7 +209,7 @@ export async function updateProviderListing(formData: FormData) {
 
 export async function submitProviderEnquiry(formData: FormData) {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/providers?error=unavailable");
+  if (!supabase) redirect("/search?error=unavailable");
   const listingId = clean(formData.get("listing_id"));
   const senderName = clean(formData.get("sender_name"));
   const senderEmail = clean(formData.get("sender_email")).toLowerCase();
@@ -218,19 +218,22 @@ export async function submitProviderEnquiry(formData: FormData) {
   if (!listingId || senderName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || message.length < 10) {
     redirect("/search?error=enquiry");
   }
+  const { data: listing } = await supabase.from("provider_listings")
+    .select("slug").eq("id", listingId).eq("status", "published")
+    .eq("is_verified", true).eq("verification_status", "verified").maybeSingle();
+  if (!listing) redirect("/search?error=enquiry");
+  const returnTo = "/providers/" + encodeURIComponent(listing.slug);
   const { error } = await supabase.from("provider_enquiries").insert({
     listing_id: listingId, sender_name: senderName, sender_email: senderEmail,
     sender_phone: senderPhone || null, message,
   });
-  if (error) redirect("/search?error=enquiry");
-  redirect("/search?enquiry=sent");
+  if (error) redirect(returnTo + "?error=enquiry");
+  redirect(returnTo + "?enquiry=sent");
 }
 
 export async function createProviderClaimRequest(formData: FormData) {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/auth");
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth");
+  if (!supabase) redirect("/auth?message=configuration");
   const listingId = clean(formData.get("listing_id"));
   const claimantName = clean(formData.get("claimant_name"));
   const claimantEmail = clean(formData.get("claimant_email")).toLowerCase();
@@ -239,15 +242,21 @@ export async function createProviderClaimRequest(formData: FormData) {
   const evidenceUrl = clean(formData.get("evidence_url"));
   if (!listingId || claimantName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(claimantEmail)) redirect("/search?claim=invalid");
   if (evidenceUrl) { try { const parsed = new URL(evidenceUrl); if (!["http:", "https:"].includes(parsed.protocol)) redirect("/search?claim=invalid"); } catch { redirect("/search?claim=invalid"); } }
+  const { data: listing } = await supabase.from("provider_listings")
+    .select("slug").eq("id", listingId).eq("status", "published")
+    .eq("is_verified", true).eq("verification_status", "verified").maybeSingle();
+  if (!listing) redirect("/search?claim=failed");
+  const returnTo = "/providers/" + encodeURIComponent(listing.slug);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth?next=" + encodeURIComponent(returnTo));
   const { error } = await supabase.from("provider_claim_requests").insert({
     listing_id: listingId, claimant_user_id: user.id, claimant_name: claimantName,
     claimant_email: claimantEmail, claimant_role: claimantRole || "owner",
     message, evidence_url: evidenceUrl || null,
   });
-  if (error) redirect("/search?claim=failed");
-  redirect("/dashboard?claim=submitted");
+  if (error) redirect(returnTo + "?claim=failed");
+  redirect(returnTo + "?claim=submitted");
 }
-
 
 export async function reviewProviderClaimRequest(formData: FormData) {
   const { supabase } = await requireAdminAal2();
