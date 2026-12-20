@@ -128,6 +128,7 @@ export default function HomePage() {
           <details className="mobile-nav">
             <summary aria-label="Open navigation menu"><Menu size={22} /><span>Menu</span></summary>
             <nav aria-label="Mobile navigation">
+              <Link className="mobile-business-link" href="/for-businesses">List your business <ArrowUpRight size={14} /></Link>
               <Link href="/">Home</Link>
               <Link href="/search">Find Boarding</Link>
               <Link href="/blog">Blog</Link>
