@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, Clock3, ExternalLink, Filter, PawPrint, Search, ShieldCheck, TrendingUp, XCircle } from "lucide-react";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { reviewProviderListing, reviewProviderClaimRequest, signOutProvider } from "@/app/actions";
