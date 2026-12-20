@@ -73,7 +73,10 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     }
   }, [location, pet, service, facility, licence, minPrice, maxPrice, sort, page]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => { void load(); }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [load]);
 
   useEffect(() => {
     const container = node.current;
@@ -241,7 +244,6 @@ export default function DirectoryExplorer({ initialLocation, initialPet, initial
     setPage(1);
     const params = new URLSearchParams({ location, pet, service, sort, facility, licence, minPrice, maxPrice });
     window.history.replaceState(null, "", "/search?" + params);
-    void load();
   }
 
   return (
