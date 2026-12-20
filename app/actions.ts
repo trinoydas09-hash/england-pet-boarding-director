@@ -68,7 +68,7 @@ export async function createProviderListing(formData: FormData) {
   const { data: created, error } = await supabase.from("provider_listings").insert({
     owner_id: user.id, slug, business_name: businessName, town, county, description,
     postcode_area: postcodeArea, public_address: address || null, full_postcode: fullPostcode || null,
-    phone: phone || null, contact_email: contactEmail || null, website_url: websiteUrl || null,
+    phone: phone || null, contact_email: contactEmail || null, website_url: null,
     licence_number: licenceNumber || null, licensing_council: licensingCouncil || null,
     licence_evidence_url: licenceEvidenceUrl || null,
     social_links: Object.fromEntries([["Facebook", facebookUrl], ["Instagram", instagramUrl]].filter((entry) => entry[1])),
@@ -164,6 +164,10 @@ export async function updateProviderListing(formData: FormData) {
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) redirect(`/dashboard/listings/${listingId}/edit?error=email`);
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 100000)) {
     redirect(`/dashboard/listings/${listingId}/edit?error=price`);
+  }
+  if (websiteUrl) {
+    const { data: hasPaidWebsite } = await supabase.rpc("listing_has_active_paid_plan", { p_listing_id: listingId });
+    if (!hasPaidWebsite) redirect(`/dashboard/listings/${listingId}/edit?error=paid-plan`);
   }
 
   const { data, error } = await supabase.from("provider_listings").update({
