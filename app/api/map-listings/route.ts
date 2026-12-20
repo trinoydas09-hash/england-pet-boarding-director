@@ -51,6 +51,7 @@ export async function GET(request: NextRequest) {
   if (licence === "details") query = query.not("licence_number", "is", null);
   if (licence === "reviewed") query = query.not("licence_checked_at", "is", null);
 
+  query = query.order("id", { ascending: true });
   const first = await query.range(0, 999);
   if (first.error) return NextResponse.json({ listings: [], error: "Unable to load verified listings." }, { status: 503 });
   const totalCount = first.count ?? 0;
