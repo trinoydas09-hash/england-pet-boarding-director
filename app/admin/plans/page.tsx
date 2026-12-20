@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft, PawPrint, PlusCircle, Save, ShieldCheck } from "lucide-react";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { savePlan } from "./actions";
