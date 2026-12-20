@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Banknote, CheckCircle2, Clock3, CreditCard, PawPrint, ShieldCheck, XCircle } from "lucide-react";
 import { requireAdminAal2 } from "@/lib/supabase/admin";
 import { reviewManualPayment } from "./actions";
