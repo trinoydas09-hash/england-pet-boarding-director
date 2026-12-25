@@ -3,7 +3,14 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Read how PawStay handles information submitted through its pet boarding directory."
+  description: "Read how PawStay handles information submitted through its pet boarding directory.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    url: "https://england-pet-boarding-directory.vercel.app/privacy",
+    title: "Privacy Policy | PawStay",
+    description: "Read how PawStay handles information submitted through its pet boarding directory."
+  }
 };
 
 export default function PrivacyPage() {
