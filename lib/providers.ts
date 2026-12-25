@@ -160,6 +160,46 @@ export function searchProviders(filters: {
   return results;
 }
 
+
+const DRAFT_PHOTO_MARKER = "/storage/v1/object/authenticated/provider-photos-drafts/";
+
+export async function resolveProviderPhotoUrls(
+  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  urls: string[]
+): Promise<string[]> {
+  const uniqueReferences = [...new Set(urls.filter((url) => url.includes(DRAFT_PHOTO_MARKER)))];
+  if (!uniqueReferences.length) return urls;
+
+  const referenceToPath = new Map<string, string>();
+  for (const url of uniqueReferences) {
+    try {
+      const parsed = new URL(url);
+      const index = parsed.pathname.indexOf(DRAFT_PHOTO_MARKER);
+      if (index >= 0) referenceToPath.set(url, decodeURIComponent(parsed.pathname.slice(index + DRAFT_PHOTO_MARKER.length)));
+    } catch {
+      // Invalid or non-storage URLs are handled as empty previews below.
+    }
+  }
+
+  const pathToSignedUrl = new Map<string, string>();
+  const paths = [...new Set(referenceToPath.values())];
+  for (let offset = 0; offset < paths.length; offset += 100) {
+    const batch = paths.slice(offset, offset + 100);
+    const { data, error } = await supabase.storage.from("provider-photos-drafts").createSignedUrls(batch, 3600);
+    if (!error && data) {
+      for (const item of data) {
+        if (item.path && item.signedUrl) pathToSignedUrl.set(item.path, item.signedUrl);
+      }
+    }
+  }
+
+  return urls.map((url) => {
+    if (!url.includes(DRAFT_PHOTO_MARKER)) return url;
+    const path = referenceToPath.get(url);
+    return path ? pathToSignedUrl.get(path) ?? "" : "";
+  });
+}
+
 function mapDatabaseProvider(row: Record<string, unknown>): Provider {
   const services = Array.isArray(row.services) ? row.services : [];
   return {
@@ -256,10 +296,16 @@ export async function getDirectoryProvider(slug: string): Promise<Provider | und
       if (!hasPaidWebsite) provider.website = null;
       const { data: photos } = await supabase.from("provider_listing_photos")
         .select("id,photo_url,alt_text").eq("listing_id", data.id).order("sort_order");
-      provider.photos = [
-        ...(typeof data.photo_url === "string" ? [{ id: "cover", url: data.photo_url, alt: provider.name }] : []),
-        ...((photos ?? []).map((photo) => ({ id: photo.id, url: photo.photo_url, alt: photo.alt_text || provider.name }))),
+      const photoRecords = [
+        ...(typeof data.photo_url === "string" ? [{ id: "cover", photo_url: data.photo_url, alt_text: provider.name }] : []),
+        ...((photos ?? []).map((photo) => ({ id: photo.id, photo_url: photo.photo_url, alt_text: photo.alt_text || provider.name }))),
       ];
+      const resolvedPhotoUrls = await resolveProviderPhotoUrls(supabase, photoRecords.map((photo) => photo.photo_url));
+      provider.photos = photoRecords.map((photo, index) => ({
+        id: photo.id,
+        url: resolvedPhotoUrls[index],
+        alt: photo.alt_text,
+      })).filter((photo) => Boolean(photo.url));
       return provider;
     }
   }
