@@ -92,14 +92,6 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = EMPTY_GALLE
     return { reference, previewUrl: signed.signedUrl };
   }
 
-  async function removeStoredPhoto(url: string) {
-    const reference = getStorageReference(url);
-    if (!reference) return;
-    const supabase = createSupabaseBrowserClient();
-    const { error: removeError } = await supabase.storage.from(reference.bucket).remove([reference.path]);
-    if (removeError) throw removeError;
-  }
-
   async function handleCoverChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -107,17 +99,10 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = EMPTY_GALLE
     setBusy(true);
     setError("");
     try {
-      const previousCover = cover;
       const nextCover = await upload(file);
       setCover(nextCover.reference);
       setCoverPreview(nextCover.previewUrl);
-      if (previousCover) {
-        try {
-          await removeStoredPhoto(previousCover);
-        } catch {
-          setError("The new cover is uploaded, but the previous file could not be deleted.");
-        }
-      }
+      // Keep the previous object until the form is saved; cancelling must not break the existing listing.
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "The image could not be uploaded.");
     } finally {
@@ -151,37 +136,18 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = EMPTY_GALLE
     }
   }
 
-  async function handleGalleryRemove(url: string) {
-    setBusy(true);
-    setError("");
-    try {
-      await removeStoredPhoto(url);
-      setGallery((current) => current.filter((item) => item !== url));
-      setGalleryPreviews((current) => {
-        const next = { ...current };
-        delete next[url];
-        return next;
-      });
-    } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : "The image could not be removed.");
-    } finally {
-      setBusy(false);
-    }
+  function handleGalleryRemove(url: string) {
+    setGallery((current) => current.filter((item) => item !== url));
+    setGalleryPreviews((current) => {
+      const next = { ...current };
+      delete next[url];
+      return next;
+    });
   }
 
-  async function handleCoverRemove() {
-    if (!cover) return;
-    setBusy(true);
-    setError("");
-    try {
-      await removeStoredPhoto(cover);
-      setCover("");
-      setCoverPreview("");
-    } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : "The cover photo could not be removed.");
-    } finally {
-      setBusy(false);
-    }
+  function handleCoverRemove() {
+    setCover("");
+    setCoverPreview("");
   }
 
   return (
@@ -189,7 +155,7 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = EMPTY_GALLE
       <input type="hidden" name="photo_url" value={cover} />
       <input type="hidden" name="gallery_photo_urls" value={gallery.join("\n")} />
       <div className="photo-uploader-heading">
-        <div><strong>Business photos</strong><p>Uploads stay private while your listing is under review. JPG, PNG or WebP; maximum 5 MB each; up to 8 gallery photos.</p></div>
+        <div><strong>Business photos</strong><p>Uploads stay private while your listing is under review. Removed photos are detached when you save. JPG, PNG or WebP; maximum 5 MB each; up to 8 gallery photos.</p></div>
         {busy && <span role="status">Working…</span>}
       </div>
       <div className="photo-uploader-controls">
