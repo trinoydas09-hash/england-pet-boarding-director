@@ -220,7 +220,7 @@ export async function submitProviderEnquiry(formData: FormData) {
   if (honeypot) redirect("/search?error=enquiry");
   if (!listingId || senderName.length < 2 || senderName.length > 120
     || senderEmail.length > 254
-    || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail)
+    || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(senderEmail)
     || senderPhone.length > 40 || message.length < 10 || message.length > 3000) {
     redirect("/search?error=enquiry");
   }
