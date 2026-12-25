@@ -23,7 +23,7 @@ export default async function EditListingPage({ params, searchParams }: {
   if (!user) redirect("/auth");
 
   const { data } = await supabase.from("provider_listings")
-    .select("id,business_name,town,county,postcode_area,description,pet_types,services,amenities,price_from,latitude,longitude,photo_url,public_address,full_postcode,phone,contact_email,website_url,licence_number,licensing_council,licence_evidence_url,social_links,status,is_verified")
+    .select("id,business_name,town,county,postcode_area,description,pet_types,services,amenities,price_from,latitude,longitude,photo_url,public_address,full_postcode,phone,contact_email,website_url,licence_number,licensing_council,licence_evidence_url,social_links,status,is_verified,verification_status")
     .eq("id", id).eq("owner_id", user.id).maybeSingle();
   if (!data || !((data.status === "draft" && !data.is_verified) || (data.status === "published" && data.is_verified && data.verification_status === "verified"))) notFound();
   const listing = data as Listing;
