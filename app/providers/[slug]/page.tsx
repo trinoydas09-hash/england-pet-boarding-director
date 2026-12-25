@@ -61,6 +61,7 @@ export default async function ProviderProfilePage({ params, searchParams }: {
 
       {query.enquiry === "sent" && <p className="directory-feedback success" role="status">Your enquiry has been sent to this provider.</p>}
       {query.error === "enquiry" && <p className="directory-feedback" role="alert">We could not send your enquiry. Please check the details and try again.</p>}
+      {query.error === "enquiry-limit" && <p className="directory-feedback" role="alert">You have reached the enquiry limit for this provider. Please wait 15 minutes before trying again.</p>}
       {query.claim === "submitted" && <p className="directory-feedback success" role="status">Your business claim request has been submitted for review.</p>}
       {query.claim === "failed" && <p className="directory-feedback" role="alert">Your claim request could not be submitted. Please try again.</p>}
       <section className="profile-content">
@@ -99,9 +100,12 @@ export default async function ProviderProfilePage({ params, searchParams }: {
           <p>Confirm current rates, availability and suitability directly with the provider.</p>
           {verified && <form action={submitProviderEnquiry} className="profile-enquiry-form">
             <input type="hidden" name="listing_id" value={provider.id}/>
-            <label>Your name<input name="sender_name" required minLength={2}/></label>
-            <label>Email<input name="sender_email" type="email" required/></label>
-            <label>Phone (optional)<input name="sender_phone" type="tel"/></label>
+            <div aria-hidden="true" style={{ position: "absolute", width: "1px", height: "1px", padding: 0, margin: "-1px", overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }}>
+              <label>Leave this field empty<input name="company_website" type="text" tabIndex={-1} autoComplete="off"/></label>
+            </div>
+            <label>Your name<input name="sender_name" required minLength={2} maxLength={120}/></label>
+            <label>Email<input name="sender_email" type="email" required maxLength={254}/></label>
+            <label>Phone (optional)<input name="sender_phone" type="tel" maxLength={40}/></label>
             <label>Message<textarea name="message" rows={4} required minLength={10} maxLength={3000} placeholder="Tell the provider about your pet and dates…"/></label>
             <button type="submit">Send enquiry</button>
           </form>}
