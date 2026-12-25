@@ -172,6 +172,13 @@ export async function updateProviderListing(formData: FormData) {
   }
 
   const { data, error } = await supabase.from("provider_listings").update({
+    status: "draft",
+    is_verified: false,
+    verification_status: "pending",
+    verification_reviewed_at: null,
+    verification_reviewed_by: null,
+    verification_notes: null,
+    licence_checked_at: null,
     business_name: businessName,
     town,
     county,
@@ -193,7 +200,7 @@ export async function updateProviderListing(formData: FormData) {
     latitude,
     longitude,
     photo_url: photoUrl || null
-  }).eq("id", listingId).eq("owner_id", user.id).eq("status", "draft").eq("is_verified", false).select("id").maybeSingle();
+  }).eq("id", listingId).eq("owner_id", user.id).select("id,slug").maybeSingle();
 
   if (error || !data) redirect(`/dashboard/listings/${listingId}/edit?error=not-editable`);
   const { error: deletePhotosError } = await supabase.from("provider_listing_photos").delete().eq("listing_id", listingId);
@@ -204,6 +211,10 @@ export async function updateProviderListing(formData: FormData) {
   }
   revalidatePath("/dashboard");
   revalidatePath("/admin");
+  revalidatePath("/search");
+  revalidatePath("/providers/" + data.slug);
+  revalidatePath("/providers", "layout");
+  revalidatePath("/sitemap.xml");
   redirect("/dashboard?updated=1");
 }
 
