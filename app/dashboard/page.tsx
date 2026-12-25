@@ -70,7 +70,7 @@ export default async function DashboardPage({
               <span className={`listing-status ${listing.status}`}>{listing.verification_status === "verified" && listing.status === "published" ? "Verified & published" : listing.verification_status === "rejected" ? "Rejected" : listing.verification_status === "needs_review" ? "Needs review" : "Pending verification"}</span>
               <Link href={`/dashboard/listings/${listing.id}/website`} className="listing-view">Manage website <ArrowUpRight size={14}/></Link>
               {listing.status === "draft" && !listing.is_verified && <Link href={`/dashboard/listings/${listing.id}/edit`} className="listing-view"><Edit3 size={13}/> Edit draft</Link>}
-              {listing.status === "published" && listing.is_verified && <Link href={`/providers/${listing.slug}`} className="listing-view">View listing <ArrowUpRight size={14}/></Link>}
+              {listing.status === "published" && listing.is_verified && <><Link href={`/providers/${listing.slug}`} className="listing-view">View listing <ArrowUpRight size={14}/></Link><Link href={`/dashboard/listings/${listing.id}/edit`} className="listing-view"><Edit3 size={13}/> Edit listing</Link></>}
               {listing.status === "suspended" && <span className="owner-listing-note">Contact PawStay support for review.</span>}
             </article>
           ))}</div> : <div className="dashboard-empty"><div><PlusCircle size={25}/></div><h3>Your first listing starts here</h3><p>Add your business details below. Your submission stays private until it has been reviewed.</p></div>}
