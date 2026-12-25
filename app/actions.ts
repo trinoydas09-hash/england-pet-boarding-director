@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -215,7 +216,12 @@ export async function submitProviderEnquiry(formData: FormData) {
   const senderEmail = clean(formData.get("sender_email")).toLowerCase();
   const senderPhone = clean(formData.get("sender_phone"));
   const message = clean(formData.get("message"));
-  if (!listingId || senderName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || message.length < 10) {
+  const honeypot = clean(formData.get("company_website"));
+  if (honeypot) redirect("/search?error=enquiry");
+  if (!listingId || senderName.length < 2 || senderName.length > 120
+    || senderEmail.length > 254
+    || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail)
+    || senderPhone.length > 40 || message.length < 10 || message.length > 3000) {
     redirect("/search?error=enquiry");
   }
   const { data: listing } = await supabase.from("provider_listings")
@@ -223,6 +229,13 @@ export async function submitProviderEnquiry(formData: FormData) {
     .eq("is_verified", true).eq("verification_status", "verified").maybeSingle();
   if (!listing) redirect("/search?error=enquiry");
   const returnTo = "/providers/" + encodeURIComponent(listing.slug);
+  const emailHash = createHash("sha256").update(senderEmail).digest("hex");
+  const { data: withinLimit, error: rateLimitError } = await supabase.rpc("consume_provider_enquiry_rate_limit", {
+    p_listing_id: listingId,
+    p_email_hash: emailHash,
+  });
+  if (rateLimitError || withinLimit !== true) redirect(returnTo + "?error=enquiry-limit");
+
   const { error } = await supabase.from("provider_enquiries").insert({
     listing_id: listingId, sender_name: senderName, sender_email: senderEmail,
     sender_phone: senderPhone || null, message,
