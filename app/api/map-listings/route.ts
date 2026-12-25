@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { resolveProviderPhotoUrls } from "@/lib/providers";
 
 export const dynamic = "force-dynamic";
 
@@ -64,16 +65,19 @@ export async function GET(request: NextRequest) {
     rows.push(...((page.data ?? []) as MapRow[]));
   }
 
-  const listings = rows
-    .filter((row) => Number.isFinite(row.latitude) && Number.isFinite(row.longitude)
-      && row.latitude >= 49.8 && row.latitude <= 55.9 && row.longitude >= -6.5 && row.longitude <= 2.1)
-    .map((row) => ({
-      id: row.id, slug: row.slug, name: row.business_name, town: row.town, county: row.county,
-      postcodeArea: row.postcode_area, fullPostcode: row.full_postcode, petTypes: row.pet_types ?? [],
-      services: row.services ?? [], amenities: row.amenities ?? [], priceFrom: row.price_from,
-      latitude: row.latitude, longitude: row.longitude, photoUrl: row.photo_url,
-      verificationStatus: row.verification_status,
-    }));
+  const mappableRows = rows.filter((row) => Number.isFinite(row.latitude) && Number.isFinite(row.longitude)
+    && row.latitude >= 49.8 && row.latitude <= 55.9 && row.longitude >= -6.5 && row.longitude <= 2.1);
+  const resolvedPhotoUrls = await resolveProviderPhotoUrls(
+    supabase,
+    mappableRows.map((row) => row.photo_url ?? "")
+  );
+  const listings = mappableRows.map((row, index) => ({
+    id: row.id, slug: row.slug, name: row.business_name, town: row.town, county: row.county,
+    postcodeArea: row.postcode_area, fullPostcode: row.full_postcode, petTypes: row.pet_types ?? [],
+    services: row.services ?? [], amenities: row.amenities ?? [], priceFrom: row.price_from,
+    latitude: row.latitude, longitude: row.longitude, photoUrl: resolvedPhotoUrls[index] || null,
+    verificationStatus: row.verification_status,
+  }));
 
   return NextResponse.json({ listings, totalCount: listings.length }, {
     headers: { "Cache-Control": "private, max-age=20, stale-while-revalidate=40" },
