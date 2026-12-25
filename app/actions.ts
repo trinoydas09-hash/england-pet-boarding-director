@@ -233,7 +233,7 @@ export async function submitContactMessage(formData: FormData) {
   const message = clean(formData.get("message"));
 
   if (name.length < 2 || name.length > 120
-    || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+    || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     || !["general", "privacy", "listing", "technical"].includes(category)
     || subject.length < 3 || subject.length > 160
     || message.length < 10 || message.length > 4000) {
