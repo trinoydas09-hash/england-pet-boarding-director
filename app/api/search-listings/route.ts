@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { resolveProviderPhotoUrls } from "@/lib/providers";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +56,12 @@ export async function GET(request: NextRequest) {
   const { data, error, count } = await query.range(from, from + pageSize - 1);
   if (error) return NextResponse.json({ listings: [], totalCount: 0, error: "Unable to load verified search results." }, { status: 503 });
 
-  const listings = (data ?? []).map((row: Record<string, unknown>) => ({
+  const rows = (data ?? []) as Record<string, unknown>[];
+  const resolvedPhotoUrls = await resolveProviderPhotoUrls(
+    supabase,
+    rows.map((row) => typeof row.photo_url === "string" ? row.photo_url : "")
+  );
+  const listings = rows.map((row: Record<string, unknown>, index: number) => ({
     id: String(row.id), slug: String(row.slug), name: String(row.business_name),
     town: String(row.town), county: String(row.county),
     postcodeArea: typeof row.postcode_area === "string" ? row.postcode_area : null,
@@ -67,7 +73,7 @@ export async function GET(request: NextRequest) {
     priceFrom: row.price_from === null ? null : Number(row.price_from),
     latitude: typeof row.latitude === "number" ? row.latitude : null,
     longitude: typeof row.longitude === "number" ? row.longitude : null,
-    photoUrl: typeof row.photo_url === "string" ? row.photo_url : null,
+    photoUrl: resolvedPhotoUrls[index] || null,
     phone: typeof row.phone === "string" ? row.phone : null,
     email: typeof row.contact_email === "string" ? row.contact_email : null,
     website: typeof row.website_url === "string" ? row.website_url : null,
