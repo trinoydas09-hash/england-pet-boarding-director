@@ -219,6 +219,51 @@ export async function updateProviderListing(formData: FormData) {
 }
 
 
+export async function submitContactMessage(formData: FormData) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/contact?error=unavailable");
+
+  const honeypot = clean(formData.get("company_website"));
+  if (honeypot) redirect("/contact?sent=1");
+
+  const name = clean(formData.get("name"));
+  const email = clean(formData.get("email")).toLowerCase();
+  const category = clean(formData.get("category"));
+  const subject = clean(formData.get("subject"));
+  const message = clean(formData.get("message"));
+
+  if (name.length < 2 || name.length > 120
+    || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+    || !["general", "privacy", "listing", "technical"].includes(category)
+    || subject.length < 3 || subject.length > 160
+    || message.length < 10 || message.length > 4000) {
+    redirect("/contact?error=validation");
+  }
+
+  const emailHash = createHash("sha256").update(email).digest("hex");
+  const { data: withinLimit, error: limitError } = await supabase.rpc("consume_contact_message_rate_limit", {
+    p_email_hash: emailHash,
+  });
+  if (limitError || withinLimit !== true) redirect("/contact?error=limit");
+
+  const { error } = await supabase.from("contact_messages").insert({
+    name, email, category, subject, message,
+  });
+  if (error) redirect("/contact?error=unavailable");
+  redirect("/contact?sent=1");
+}
+
+export async function updateContactMessageStatus(formData: FormData) {
+  const { supabase } = await requireAdminAal2();
+  const messageId = clean(formData.get("message_id"));
+  const status = clean(formData.get("status"));
+  if (!messageId || !["new", "in_progress", "closed"].includes(status)) redirect("/admin/messages?error=invalid");
+  const { error } = await supabase.from("contact_messages").update({ status }).eq("id", messageId);
+  if (error) redirect("/admin/messages?error=save");
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?updated=1");
+}
+
 export async function submitProviderEnquiry(formData: FormData) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/search?error=unavailable");
