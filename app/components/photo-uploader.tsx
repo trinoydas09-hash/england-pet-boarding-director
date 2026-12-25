@@ -14,6 +14,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_GALLERY_PHOTOS = 8;
 const DRAFT_BUCKET = "provider-photos-drafts";
 const PUBLIC_BUCKET = "provider-photos";
+const EMPTY_GALLERY: string[] = [];
 const MIME_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -34,14 +35,13 @@ function getStorageReference(url: string) {
   return null;
 }
 
-export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: PhotoUploaderProps) {
+export function PhotoUploader({ userId, coverUrl = "", galleryUrls = EMPTY_GALLERY }: PhotoUploaderProps) {
   const [cover, setCover] = useState(coverUrl ?? "");
   const [coverPreview, setCoverPreview] = useState(coverUrl ?? "");
   const [gallery, setGallery] = useState(galleryUrls);
   const [galleryPreviews, setGalleryPreviews] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const galleryKey = galleryUrls.join("|");
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +66,7 @@ export function PhotoUploader({ userId, coverUrl = "", galleryUrls = [] }: Photo
     }
     void loadPreviews();
     return () => { cancelled = true; };
-  }, [userId, coverUrl, galleryKey]);
+  }, [userId, coverUrl, galleryUrls]);
 
   async function upload(file: File) {
     const extension = MIME_EXTENSIONS[file.type];
