@@ -3,7 +3,14 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Contact PawStay",
-  description: "Find the right place to get in touch with PawStay or learn how to list a pet boarding business."
+  description: "Find the right place to get in touch with PawStay or learn how to list a pet boarding business.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    type: "website",
+    url: "https://england-pet-boarding-directory.vercel.app/contact",
+    title: "Contact PawStay | PawStay",
+    description: "Find the right place to get in touch with PawStay or learn how to list a pet boarding business."
+  }
 };
 
 export default function ContactPage() {
