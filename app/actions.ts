@@ -105,7 +105,12 @@ export async function reviewProviderListing(formData: FormData) {
     p_decision: decision,
     p_notes: notes,
   });
-  if (error) redirect("/admin?error=review");
+  if (error) {
+    const message = error.message.toLowerCase();
+    if (message.includes("licence evidence")) redirect("/admin?error=licence-evidence");
+    if (message.includes("multi-factor")) redirect("/admin?error=aal2");
+    redirect("/admin?error=review");
+  }
 
   revalidatePath("/admin");
   revalidatePath("/admin/businesses");
