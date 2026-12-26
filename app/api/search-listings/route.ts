@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveProviderPhotoUrls } from "@/lib/providers";
+import { filterPreviewDemoListings } from "@/lib/demo-listings";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
     supabase,
     rows.map((row) => typeof row.photo_url === "string" ? row.photo_url : "")
   );
-  const listings = rows.map((row: Record<string, unknown>, index: number) => ({
+  const liveListings = rows.map((row: Record<string, unknown>, index: number) => ({
     id: String(row.id), slug: String(row.slug), name: String(row.business_name),
     town: String(row.town), county: String(row.county),
     postcodeArea: typeof row.postcode_area === "string" ? row.postcode_area : null,
@@ -82,7 +83,18 @@ export async function GET(request: NextRequest) {
     licenceCheckedAt: typeof row.licence_checked_at === "string" ? row.licence_checked_at : null,
   }));
 
-  return NextResponse.json({ listings, totalCount: count ?? 0, page, pageSize }, {
+  const demoListings = process.env.VERCEL_ENV === "preview" && page === 1
+    ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice }).map((item) => ({
+        id: item.id, slug: item.slug, name: item.name, town: item.town, county: item.county,
+        postcodeArea: item.postcodeArea, fullPostcode: null, address: null,
+        petTypes: item.petTypes, services: item.services ?? [item.service], amenities: item.features,
+        priceFrom: item.priceFrom, latitude: item.latitude, longitude: item.longitude, photoUrl: null,
+        phone: null, email: null, website: null, licenceNumber: null, licensingCouncil: null, licenceCheckedAt: null,
+        demo: true,
+      }))
+    : [];
+  const listings = [...demoListings, ...liveListings];
+  return NextResponse.json({ listings, totalCount: (count ?? 0) + (process.env.VERCEL_ENV === "preview" ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice }).length : 0), page, pageSize }, {
     headers: { "Cache-Control": "private, max-age=20, stale-while-revalidate=40" },
   });
 }
