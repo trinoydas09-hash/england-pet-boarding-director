@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
         id: item.id, slug: item.slug, name: item.name, town: item.town, county: item.county,
         postcodeArea: item.postcodeArea, fullPostcode: null, petTypes: item.petTypes,
         services: item.services ?? [item.service], amenities: item.features, priceFrom: item.priceFrom,
-        latitude: item.latitude, longitude: item.longitude, photoUrl: null,
+        latitude: item.latitude, longitude: item.longitude, photoUrl: item.photoUrl,
         verificationStatus: "pending", demo: true,
       }))
     : [];
