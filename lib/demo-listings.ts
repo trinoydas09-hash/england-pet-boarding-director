@@ -8,7 +8,7 @@ export type DemoMapListing = Provider & {
   photoUrl: string;
 };
 
-const cityPoints = [
+const cityPoints: { city: string; county: string; postcodeArea: string; latitude: number; longitude: number; service: string; pets: string[] }[] = [
   { city: "London", county: "Greater London", postcodeArea: "E", latitude: 51.5074, longitude: -0.1278, service: "Home boarding", pets: ["Dogs"] },
   { city: "Manchester", county: "Greater Manchester", postcodeArea: "M", latitude: 53.4808, longitude: -2.2426, service: "Cattery", pets: ["Cats"] },
   { city: "Birmingham", county: "West Midlands", postcodeArea: "B", latitude: 52.4862, longitude: -1.8904, service: "Kennels", pets: ["Dogs"] },
