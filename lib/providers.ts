@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { previewDemoListings } from "@/lib/demo-listings";
 
 export type PetType = "Dogs" | "Cats" | "Other pets";
 export type ServiceType = "Kennels" | "Home boarding" | "Cattery" | "Small pet boarding" | "Pet hotel" | "Dog boarding" | "Cat boarding";
@@ -280,6 +281,10 @@ export async function getDirectoryProviders(filters: ProviderFilters = {}): Prom
 }
 
 export async function getDirectoryProvider(slug: string): Promise<Provider | undefined> {
+  if (process.env.VERCEL_ENV === "preview") {
+    const demo = previewDemoListings.find((provider) => provider.slug === slug);
+    if (demo) return demo;
+  }
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     const { data, error } = await supabase
