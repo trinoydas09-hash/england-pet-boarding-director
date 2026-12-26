@@ -60,12 +60,13 @@ export async function GET(request: NextRequest) {
   const pageDemoListings = previewDemos.slice(combinedOffset, combinedOffset + pageSize);
   const liveOffset = Math.max(0, combinedOffset - previewDemos.length);
   const liveSlots = Math.max(0, pageSize - pageDemoListings.length);
-  const { data, error, count } = liveSlots > 0
-    ? await query.range(liveOffset, liveOffset + liveSlots - 1)
-    : { data: [], error: null, count: null };
+  const { data, error, count } = await query.range(
+    liveSlots > 0 ? liveOffset : 0,
+    liveSlots > 0 ? liveOffset + liveSlots - 1 : 0
+  );
   if (error) return NextResponse.json({ listings: [], totalCount: 0, error: "Unable to load verified search results." }, { status: 503 });
 
-  const rows = (data ?? []) as Record<string, unknown>[];
+  const rows = (liveSlots > 0 ? data ?? [] : []) as Record<string, unknown>[];
   const resolvedPhotoUrls = await resolveProviderPhotoUrls(
     supabase,
     rows.map((row) => typeof row.photo_url === "string" ? row.photo_url : "")
