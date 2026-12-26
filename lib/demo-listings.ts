@@ -54,7 +54,7 @@ export function filterPreviewDemoListings(params: {
   return previewDemoListings.filter((item) =>
     (!location || [item.town, item.county, item.postcodeArea].some((value) => value.toLowerCase().includes(location))) &&
     (!pet || pet === "all" || item.petTypes.some((value) => value.toLowerCase() === pet)) &&
-    (!service || service === "all" || item.services.some((value) => value.toLowerCase() === service)) &&
+    (!service || service === "all" || (item.services ?? []).some((value) => value.toLowerCase() === service)) &&
     (!facility || item.features.some((value) => value.toLowerCase().includes(facility))) &&
     (params.minPrice == null || item.priceFrom !== null && item.priceFrom >= params.minPrice) &&
     (params.maxPrice == null || item.priceFrom !== null && item.priceFrom <= params.maxPrice)
