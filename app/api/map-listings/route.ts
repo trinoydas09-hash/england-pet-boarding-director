@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveProviderPhotoUrls } from "@/lib/providers";
+import { filterPreviewDemoListings } from "@/lib/demo-listings";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,17 @@ export async function GET(request: NextRequest) {
     verificationStatus: row.verification_status,
   }));
 
-  return NextResponse.json({ listings, totalCount: listings.length }, {
+  const demoListings = process.env.VERCEL_ENV === "preview"
+    ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice }).map((item) => ({
+        id: item.id, slug: item.slug, name: item.name, town: item.town, county: item.county,
+        postcodeArea: item.postcodeArea, fullPostcode: null, petTypes: item.petTypes,
+        services: item.services ?? [item.service], amenities: item.features, priceFrom: item.priceFrom,
+        latitude: item.latitude, longitude: item.longitude, photoUrl: null,
+        verificationStatus: "pending", demo: true,
+      }))
+    : [];
+  const combinedListings = [...listings, ...demoListings];
+  return NextResponse.json({ listings: combinedListings, totalCount: combinedListings.length }, {
     headers: { "Cache-Control": "private, max-age=20, stale-while-revalidate=40" },
   });
 }
