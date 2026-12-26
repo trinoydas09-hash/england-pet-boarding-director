@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
 
         {params.updated === "1" && <div className="dashboard-alert success"><CheckCircle2 size={15}/> Listing moderation decision saved successfully.</div>}
-        {params.error && <div className="dashboard-alert"><XCircle size={15}/> {params.error === "licence-evidence" ? "A licence number, licensing council and evidence link are required before verifying licensed boarding services." : params.error === "review-evidence" ? "Confirm that you reviewed the submitted evidence and add at least 10 characters of review notes." : "The action could not be completed. Please refresh and try again."}</div>}
+        {params.error && <div className="dashboard-alert"><XCircle size={15}/> {params.error === "licence-evidence" ? "This dog/cat boarding listing cannot be published as verified yet. Add the council-issued licence number, licensing council and a link to the licence evidence, then review again." : params.error === "aal2" ? "Your admin session needs multi-factor verification. Sign in again and complete the security check before reviewing listings." : params.error === "review-evidence" ? "Confirm that you reviewed the submitted evidence and add at least 10 characters of review notes." : "The action could not be completed. Please refresh and try again."}</div>}
         {error && <div className="dashboard-alert"><XCircle size={15}/> Could not load listings. Check the Supabase admin read policy.</div>}
 
         <section className="admin-stat-grid" aria-label="Directory overview">
@@ -114,6 +114,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {listing.photo_url && <a href={listing.photo_url} target="_blank" rel="noreferrer">Cover photo <ExternalLink size={11}/></a>}
                 {reviewPhotos.filter((photo)=>photo.listing_id===listing.id).map((photo)=><a key={photo.id} href={photo.photo_url} target="_blank" rel="noreferrer">{photo.alt_text || "Gallery photo"} <ExternalLink size={11}/></a>)}
               </div>
+              {(listing.services ?? []).some((service) => ["Kennels", "Home boarding", "Cattery", "Pet hotel", "Dog boarding", "Cat boarding"].includes(service)) && <p className="dashboard-alert" role="note">Dog/cat boarding at a business premises requires the relevant local-authority animal activities licence in England. Do not select “Verify &amp; publish” until the licence number, issuing council and evidence have been checked against this premises and service.</p>}
               <form action={reviewProviderListing} className="admin-verification-form">
                 <input type="hidden" name="listing_id" value={listing.id}/>
                 <label>Review decision<select name="decision" defaultValue="needs_review"><option value="needs_review">Needs review</option><option value="verify">Verify & publish</option><option value="reject">Reject</option><option value="suspend">Suspend</option></select></label>
