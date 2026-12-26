@@ -53,8 +53,16 @@ export async function GET(request: NextRequest) {
   else query = query.order("business_name", { ascending: true });
 
   query = query.order("id", { ascending: true });
-  const from = (page - 1) * pageSize;
-  const { data, error, count } = await query.range(from, from + pageSize - 1);
+  const previewDemos = process.env.VERCEL_ENV === "preview"
+    ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice })
+    : [];
+  const combinedOffset = (page - 1) * pageSize;
+  const pageDemoListings = previewDemos.slice(combinedOffset, combinedOffset + pageSize);
+  const liveOffset = Math.max(0, combinedOffset - previewDemos.length);
+  const liveSlots = Math.max(0, pageSize - pageDemoListings.length);
+  const { data, error, count } = liveSlots > 0
+    ? await query.range(liveOffset, liveOffset + liveSlots - 1)
+    : { data: [], error: null, count: null };
   if (error) return NextResponse.json({ listings: [], totalCount: 0, error: "Unable to load verified search results." }, { status: 503 });
 
   const rows = (data ?? []) as Record<string, unknown>[];
@@ -83,18 +91,16 @@ export async function GET(request: NextRequest) {
     licenceCheckedAt: typeof row.licence_checked_at === "string" ? row.licence_checked_at : null,
   }));
 
-  const demoListings = process.env.VERCEL_ENV === "preview" && page === 1
-    ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice }).map((item) => ({
-        id: item.id, slug: item.slug, name: item.name, town: item.town, county: item.county,
-        postcodeArea: item.postcodeArea, fullPostcode: null, address: null,
-        petTypes: item.petTypes, services: item.services ?? [item.service], amenities: item.features,
-        priceFrom: item.priceFrom, latitude: item.latitude, longitude: item.longitude, photoUrl: item.photoUrl,
-        phone: null, email: null, website: null, licenceNumber: null, licensingCouncil: null, licenceCheckedAt: null,
-        demo: true,
-      }))
-    : [];
+  const demoListings = pageDemoListings.map((item) => ({
+    id: item.id, slug: item.slug, name: item.name, town: item.town, county: item.county,
+    postcodeArea: item.postcodeArea, fullPostcode: null, address: null,
+    petTypes: item.petTypes, services: item.services ?? [item.service], amenities: item.features,
+    priceFrom: item.priceFrom, latitude: item.latitude, longitude: item.longitude, photoUrl: item.photoUrl,
+    phone: null, email: null, website: null, licenceNumber: null, licensingCouncil: null, licenceCheckedAt: null,
+    demo: true,
+  }));
   const listings = [...demoListings, ...liveListings];
-  return NextResponse.json({ listings, totalCount: (count ?? 0) + (process.env.VERCEL_ENV === "preview" ? filterPreviewDemoListings({ location, pet, service, facility, licence, minPrice, maxPrice }).length : 0), page, pageSize }, {
+  return NextResponse.json({ listings, totalCount: (count ?? 0) + previewDemos.length, page, pageSize }, {
     headers: { "Cache-Control": "private, max-age=20, stale-while-revalidate=40" },
   });
 }
