@@ -61,6 +61,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
             <label>Status
               <select name="status" defaultValue={post.status === "published" && isPreview ? "draft" : post.status}>
                 <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
                 {!isPreview && <option value="published">Published</option>}
               </select>
             </label>
