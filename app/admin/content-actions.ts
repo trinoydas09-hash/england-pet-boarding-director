@@ -11,7 +11,8 @@ export async function saveBlogPost(f: FormData) {
   const content = v(f, "content_markdown");
   const cover = v(f, "cover_image_url");
   const category = v(f, "category") || "Pet care";
-  const status = v(f, "status") === "published" ? "published" : "draft";
+  const requestedStatus = v(f, "status");
+  const status = requestedStatus === "published" ? "published" : requestedStatus === "archived" ? "archived" : "draft";
   if (process.env.VERCEL_ENV === "preview" && status === "published") redirect("/admin/blog?error=preview-publish-blocked");
   const seoTitle = v(f, "seo_title");
   const seoDescription = v(f, "seo_description");
