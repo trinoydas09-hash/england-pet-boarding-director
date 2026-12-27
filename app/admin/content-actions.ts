@@ -1,7 +1,85 @@
 "use server";
 import {redirect} from "next/navigation";import {revalidatePath} from "next/cache";import {requireAdminAal2} from "@/lib/supabase/admin";
 const v=(f:FormData,k:string)=>String(f.get(k)??"").trim();const slug=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);const https=(s:string)=>{try{return new URL(s).protocol==="https:"}catch{return false}};
-export async function saveBlogPost(f:FormData){const {supabase,user}=await requireAdminAal2();const id=v(f,"id"),title=v(f,"title"),s=slug(v(f,"slug")||title),excerpt=v(f,"excerpt"),content=v(f,"content_markdown"),cover=v(f,"cover_image_url"),category=v(f,"category")||"Pet care",status=v(f,"status")==="published"?"published":"draft";if(title.length<5||title.length>180||!s||excerpt.length>320||content.length<30||content.length>100000||(cover&&!https(cover)))redirect("/admin/blog?error=validation");const payload={title,slug:s,excerpt,content_markdown:content,cover_image_url:cover||null,category,tags:v(f,"tags").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12),seo_title:v(f,"seo_title")||null,seo_description:v(f,"seo_description")||null,status,author_id:user.id,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()};const r=id?await supabase.from("blog_posts").update(payload).eq("id",id).select("id").maybeSingle():await supabase.from("blog_posts").insert(payload).select("id").single();if(r.error||!r.data)redirect("/admin/blog?error=save");revalidatePath("/blog");revalidatePath("/sitemap.xml");redirect("/admin/blog?saved=1")}
+export async function saveBlogPost(f: FormData) {
+  const { supabase, user } = await requireAdminAal2();
+  const id = v(f, "id");
+  const title = v(f, "title");
+  const s = slug(v(f, "slug") || title);
+  const excerpt = v(f, "excerpt");
+  const content = v(f, "content_markdown");
+  const cover = v(f, "cover_image_url");
+  const category = v(f, "category") || "Pet care";
+  const status = v(f, "status") === "published" ? "published" : "draft";
+  const seoTitle = v(f, "seo_title");
+  const seoDescription = v(f, "seo_description");
+  const tags = v(f, "tags").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12);
+
+  if (
+    title.length < 5 || title.length > 180 || !s ||
+    excerpt.length > 320 || content.length < 30 || content.length > 100000 ||
+    category.length > 80 || seoTitle.length > 180 || seoDescription.length > 320 ||
+    tags.some((tag) => tag.length > 40) || (cover && !https(cover))
+  ) {
+    redirect("/admin/blog?error=validation");
+  }
+
+  let existing: {
+    id: string;
+    slug: string;
+    status: string;
+    author_id: string | null;
+    published_at: string | null;
+  } | null = null;
+
+  if (id) {
+    const lookup = await supabase
+      .from("blog_posts")
+      .select("id,slug,status,author_id,published_at")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (lookup.error || !lookup.data) redirect("/admin/blog?error=missing");
+    existing = lookup.data;
+
+    // Preview and Production share the CMS database. Do not let a Preview
+    // deployment overwrite or unpublish a live published article.
+    if (process.env.VERCEL_ENV === "preview" && existing.status === "published") {
+      redirect("/admin/blog?error=production-content");
+    }
+  }
+
+  const now = new Date().toISOString();
+  const payload = {
+    title,
+    slug: s,
+    excerpt,
+    content_markdown: content,
+    cover_image_url: cover || null,
+    category,
+    tags,
+    seo_title: seoTitle || null,
+    seo_description: seoDescription || null,
+    status,
+    author_id: existing?.author_id ?? user.id,
+    published_at: status === "published"
+      ? (existing?.status === "published" && existing.published_at ? existing.published_at : now)
+      : null,
+    updated_at: now
+  };
+
+  const result = id
+    ? await supabase.from("blog_posts").update(payload).eq("id", id).select("id,slug").maybeSingle()
+    : await supabase.from("blog_posts").insert(payload).select("id,slug").single();
+
+  if (result.error || !result.data) redirect("/admin/blog?error=save");
+
+  revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
+  if (existing?.slug) revalidatePath("/blog/" + existing.slug);
+  revalidatePath("/blog/" + result.data.slug);
+  redirect("/admin/blog?saved=1");
+}
 export async function setBlogStatus(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id"),status=v(f,"status");if(!id||!["draft","published","archived"].includes(status))redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").update({status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
 export async function deleteBlogPost(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id");if(!id)redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").delete().eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
 const slots=["home_hero","home_between_sections","directory_sidebar","search_results","blog_sidebar","blog_inline","site_footer"];
