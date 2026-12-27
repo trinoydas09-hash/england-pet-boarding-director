@@ -121,8 +121,61 @@ export async function importPreviewBlogPostsAsDrafts() {
   redirect("/admin/blog?saved=1");
 }
 
-export async function setBlogStatus(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id"),status=v(f,"status");if(!id||!["draft","published","archived"].includes(status))redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").update({status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
-export async function deleteBlogPost(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id");if(!id)redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").delete().eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
+export async function setBlogStatus(f: FormData) {
+  const { supabase } = await requireAdminAal2();
+  const id = v(f, "id");
+  const status = v(f, "status");
+  if (!id || !["draft", "published", "archived"].includes(status)) {
+    redirect("/admin/blog?error=validation");
+  }
+  if (process.env.VERCEL_ENV === "preview" && status === "published") {
+    redirect("/admin/blog?error=preview-publish-blocked");
+  }
+
+  const { data: existing, error: lookupError } = await supabase
+    .from("blog_posts")
+    .select("slug,status")
+    .eq("id", id)
+    .maybeSingle();
+  if (lookupError || !existing) redirect("/admin/blog?error=missing");
+  if (process.env.VERCEL_ENV === "preview" && existing.status === "published") {
+    redirect("/admin/blog?error=production-content");
+  }
+
+  const { error } = await supabase.from("blog_posts").update({
+    status,
+    published_at: status === "published" ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString()
+  }).eq("id", id);
+  if (error) redirect("/admin/blog?error=save");
+  revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/" + existing.slug);
+  redirect("/admin/blog?saved=1");
+}
+
+export async function deleteBlogPost(f: FormData) {
+  const { supabase } = await requireAdminAal2();
+  const id = v(f, "id");
+  if (!id) redirect("/admin/blog?error=validation");
+
+  const { data: existing, error: lookupError } = await supabase
+    .from("blog_posts")
+    .select("slug,status")
+    .eq("id", id)
+    .maybeSingle();
+  if (lookupError || !existing) redirect("/admin/blog?error=missing");
+  if (process.env.VERCEL_ENV === "preview" && existing.status === "published") {
+    redirect("/admin/blog?error=production-content");
+  }
+
+  const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+  if (error) redirect("/admin/blog?error=save");
+  revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/" + existing.slug);
+  redirect("/admin/blog?saved=1");
+}
 const slots=["home_hero","home_between_sections","directory_sidebar","search_results","blog_sidebar","blog_inline","site_footer"];
 export async function saveAdCampaign(f:FormData){const {supabase,user}=await requireAdminAal2();const id=v(f,"id"),campaign_name=v(f,"campaign_name"),advertiser_name=v(f,"advertiser_name"),image_url=v(f,"image_url"),destination_url=v(f,"destination_url"),placement=v(f,"placement"),status=v(f,"status"),start=v(f,"starts_at"),end=v(f,"ends_at");if(campaign_name.length<2||campaign_name.length>160||advertiser_name.length<2||advertiser_name.length>160||!https(image_url)||!https(destination_url)||!slots.includes(placement)||!["draft","active","paused","ended"].includes(status)||(start&&end&&new Date(end)<=new Date(start)))redirect("/admin/ads?error=validation");const payload={campaign_name,advertiser_name,image_url,destination_url,placement,status,starts_at:start?new Date(start).toISOString():null,ends_at:end?new Date(end).toISOString():null,alt_text:v(f,"alt_text").slice(0,250),created_by:user.id,updated_at:new Date().toISOString()};const r=id?await supabase.from("ad_campaigns").update(payload).eq("id",id).select("id").maybeSingle():await supabase.from("ad_campaigns").insert(payload).select("id").single();if(r.error||!r.data)redirect("/admin/ads?error=save");revalidatePath("/");revalidatePath("/search");revalidatePath("/blog");redirect("/admin/ads?saved=1")}
 export async function setAdStatus(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id"),status=v(f,"status");if(!id||!["draft","active","paused","ended"].includes(status))redirect("/admin/ads?error=validation");const {error}=await supabase.from("ad_campaigns").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin/ads?error=save");revalidatePath("/");revalidatePath("/search");revalidatePath("/blog");redirect("/admin/ads?saved=1")}
