@@ -5,20 +5,37 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AdSlot } from "@/app/components/ad-slot";
 import { demoBlogPosts } from "@/lib/demo-blog-posts";
 
+type BlogPost = {
+  title: string; slug: string; excerpt: string; content_markdown: string;
+  cover_image_url: string | null; category: string; published_at: string | null;
+  seo_title?: string | null; seo_description?: string | null;
+};
+
+async function findCmsPost(slug: string): Promise<BlogPost | null> {
+  const db = await createSupabaseServerClient();
+  if (!db) return null;
+  const { data: authData } = await db.auth.getUser();
+  const previewAdmin = process.env.VERCEL_ENV === "preview" &&
+    authData.user?.app_metadata?.role === "admin";
+
+  const result = previewAdmin
+    ? await db.from("blog_posts")
+        .select("title,slug,excerpt,content_markdown,cover_image_url,category,published_at,seo_title,seo_description")
+        .eq("slug", slug).in("status", ["published", "draft"]).maybeSingle()
+    : await db.from("blog_posts")
+        .select("title,slug,excerpt,content_markdown,cover_image_url,category,published_at,seo_title,seo_description")
+        .eq("slug", slug).eq("status", "published").maybeSingle();
+
+  return (result.data as BlogPost | null) ?? null;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const cmsPost = await findCmsPost(slug);
   const previewPost = process.env.VERCEL_ENV === "preview"
     ? demoBlogPosts.find((post) => post.slug === slug)
     : undefined;
-  const db = await createSupabaseServerClient();
-  const { data: dbPost } = db
-    ? await db.from("blog_posts")
-        .select("title,excerpt,seo_title,seo_description")
-        .eq("slug", slug)
-        .eq("status", "published")
-        .maybeSingle()
-    : { data: null };
-  const post = previewPost ?? dbPost;
+  const post = cmsPost ?? previewPost;
   return {
     title: post?.seo_title || post?.title || "Pet care guide",
     description: post?.seo_description || post?.excerpt || "PawStay pet care guide",
@@ -57,21 +74,13 @@ function blocks(markdown: string) {
   });
 }
 
-export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const cmsPost = await findCmsPost(slug);
   const previewPost = process.env.VERCEL_ENV === "preview"
     ? demoBlogPosts.find((post) => post.slug === slug)
     : undefined;
-  const db = await createSupabaseServerClient();
-  const { data: dbPost } = db
-    ? await db.from("blog_posts")
-        .select("title,slug,excerpt,content_markdown,cover_image_url,category,published_at")
-        .eq("slug", slug)
-        .eq("status", "published")
-        .maybeSingle()
-    : { data: null };
-
-  const data = previewPost ?? dbPost;
+  const data = cmsPost ?? previewPost;
   if (!data) notFound();
 
   const imageAlt = previewPost?.cover_image_alt ?? data.title;
@@ -80,15 +89,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     <main className="dashboard-page">
       <header className="directory-header">
         <Link className="brand" href="/">pawstay<span className="brand-period">.</span></Link>
-        <nav className="admin-header-actions">
-          <Link href="/blog">All articles</Link>
-          <Link href="/search">Find pet care</Link>
-        </nav>
+        <nav className="admin-header-actions"><Link href="/blog">All articles</Link><Link href="/search">Find pet care</Link></nav>
       </header>
       <article className="dashboard-wrap" style={{ maxWidth: 900 }}>
         <Link href="/blog">← Back to journal</Link>
         <div className="dashboard-heading">
-          <span className="eyebrow">{data.category} · {data.published_at ? new Date(data.published_at).toLocaleDateString("en-GB") : ""}</span>
+          <span className="eyebrow">{data.category} · {data.published_at ? new Date(data.published_at).toLocaleDateString("en-GB") : "Preview draft"}</span>
           <h1>{data.title}</h1>
           <p>{data.excerpt}</p>
         </div>
