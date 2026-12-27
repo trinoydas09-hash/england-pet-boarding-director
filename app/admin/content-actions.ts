@@ -1,5 +1,6 @@
 "use server";
 import {redirect} from "next/navigation";import {revalidatePath} from "next/cache";import {requireAdminAal2} from "@/lib/supabase/admin";
+import { demoBlogPosts } from "@/lib/demo-blog-posts";
 const v=(f:FormData,k:string)=>String(f.get(k)??"").trim();const slug=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);const https=(s:string)=>{try{return new URL(s).protocol==="https:"}catch{return false}};
 export async function saveBlogPost(f: FormData) {
   const { supabase, user } = await requireAdminAal2();
@@ -11,6 +12,7 @@ export async function saveBlogPost(f: FormData) {
   const cover = v(f, "cover_image_url");
   const category = v(f, "category") || "Pet care";
   const status = v(f, "status") === "published" ? "published" : "draft";
+  if (process.env.VERCEL_ENV === "preview" && status === "published") redirect("/admin/blog?error=preview-publish-blocked");
   const seoTitle = v(f, "seo_title");
   const seoDescription = v(f, "seo_description");
   const tags = v(f, "tags").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12);
@@ -80,6 +82,45 @@ export async function saveBlogPost(f: FormData) {
   revalidatePath("/blog/" + result.data.slug);
   redirect("/admin/blog?saved=1");
 }
+
+export async function importPreviewBlogPostsAsDrafts() {
+  const { supabase, user } = await requireAdminAal2();
+  if (process.env.VERCEL_ENV !== "preview") redirect("/admin/blog?error=preview-only");
+
+  const { data: existing, error: lookupError } = await supabase
+    .from("blog_posts")
+    .select("slug");
+  if (lookupError) redirect("/admin/blog?error=import");
+
+  const existingSlugs = new Set((existing ?? []).map((row) => row.slug));
+  const missing = demoBlogPosts.filter((post) => !existingSlugs.has(post.slug));
+  if (!missing.length) redirect("/admin/blog?saved=1");
+
+  const now = new Date().toISOString();
+  const drafts = missing.map((post) => ({
+    title: post.title,
+    slug: post.slug,
+    excerpt: post.excerpt,
+    content_markdown: post.content_markdown,
+    cover_image_url: post.cover_image_url,
+    category: post.category,
+    tags: [post.category.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "pet-care"],
+    seo_title: post.seo_title,
+    seo_description: post.seo_description,
+    status: "draft",
+    author_id: user.id,
+    published_at: null,
+    created_at: now,
+    updated_at: now
+  }));
+
+  const { error } = await supabase.from("blog_posts").insert(drafts);
+  if (error) redirect("/admin/blog?error=import");
+  revalidatePath("/admin/blog");
+  revalidatePath("/blog");
+  redirect("/admin/blog?saved=1");
+}
+
 export async function setBlogStatus(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id"),status=v(f,"status");if(!id||!["draft","published","archived"].includes(status))redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").update({status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
 export async function deleteBlogPost(f:FormData){const {supabase}=await requireAdminAal2();const id=v(f,"id");if(!id)redirect("/admin/blog?error=validation");const {error}=await supabase.from("blog_posts").delete().eq("id",id);if(error)redirect("/admin/blog?error=save");revalidatePath("/blog");redirect("/admin/blog?saved=1")}
 const slots=["home_hero","home_between_sections","directory_sidebar","search_results","blog_sidebar","blog_inline","site_footer"];
